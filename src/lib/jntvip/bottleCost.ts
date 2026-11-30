@@ -41,11 +41,28 @@ export interface BottleCost {
   grossMargin: number
 }
 
+/**
+ * A bulk price, and the date it started applying.
+ *
+ * Supplier prices move and will keep moving: Alaska Garlic went from PHP155.00
+ * to PHP165.00 a 500-capsule pack at the end of November 2026. Overwriting the
+ * old price would recost every month already closed at a price nobody paid in
+ * it, which is the same mistake the payroll rows are careful to avoid.
+ *
+ * So prices are a dated list, oldest first, and a cost is always asked for AS
+ * AT a date.
+ */
+interface BulkPrice {
+  /** Inclusive start date, 'YYYY-MM-DD'. Null means "from the beginning". */
+  from: string | null
+  amount: number
+}
+
 interface BottleInput {
   sku: string
   capsuleName: string
-  /** What a bulk pack costs. */
-  bulkPrice: number
+  /** What a bulk pack costs, as a dated history. */
+  bulkPrice: BulkPrice[]
   /** How many capsules are in that pack. */
   bulkCapsules: number
   /** How many capsules go into one bottle. */
@@ -68,20 +85,28 @@ function capsuleCost(bulkPrice: number, bulkCapsules: number, capsulesPerBottle:
   return Math.round((bulkPrice * capsulesPerBottle) / bulkCapsules)
 }
 
-function build(i: BottleInput): BottleCost {
-  const caps = capsuleCost(i.bulkPrice, i.bulkCapsules, i.capsulesPerBottle)
+/** The price in force on `asOf` — the latest one that had started by then. */
+function priceAsOf(history: BulkPrice[], asOf: string): number {
+  let chosen = history[0]
+  for (const p of history) if (p.from == null || p.from <= asOf) chosen = p
+  return chosen.amount
+}
+
+function build(i: BottleInput, asOf: string): BottleCost {
+  const bulkPrice = priceAsOf(i.bulkPrice, asOf)
+  const caps = capsuleCost(bulkPrice, i.bulkCapsules, i.capsulesPerBottle)
   const lines: BottleCostLine[] = [
     {
       label: `${i.capsuleName} capsules`,
       amount: caps,
-      detail: `${peso(i.bulkPrice)} buys ${i.bulkCapsules} capsules, and ${i.capsulesPerBottle} go in a bottle`,
+      detail: `${peso(bulkPrice)} buys ${i.bulkCapsules} capsules, and ${i.capsulesPerBottle} go in a bottle`,
     },
     ...i.packaging,
   ]
   const total = lines.reduce((t, l) => t + l.amount, 0)
   return {
     sku: i.sku,
-    capsuleSource: `${i.capsuleName}, ${i.bulkCapsules} capsules for ${peso(i.bulkPrice)}`,
+    capsuleSource: `${i.capsuleName}, ${i.bulkCapsules} capsules for ${peso(bulkPrice)}`,
     statedAs: i.statedAs,
     lines,
     total,
@@ -90,6 +115,16 @@ function build(i: BottleInput): BottleCost {
     grossMargin: (i.price - total) / i.price,
   }
 }
+
+/**
+ * The day Alaska Garlic went from PHP155.00 to PHP165.00 a 500-capsule pack,
+ * as reported by the owner on 30 Nov 2026.
+ *
+ * Dated rather than applied retroactively: every month before this was costed
+ * at a price that was actually paid, and should stay that way. If the real
+ * change was earlier, move this one constant and every figure follows.
+ */
+export const GARLIC_ROSE_ON = '2026-11-30'
 
 const BOTTLE = { label: 'Bottle', amount: 1100, detail: 'The empty bottle itself' }
 const FOAM = { label: 'Foam seal', amount: 100, detail: 'Under the cap' }
@@ -113,45 +148,48 @@ const STICKER = { label: 'Sticker', amount: 300, detail: 'Printed sticker' }
  * from anybody's price list. One peso on PHP358 of contribution is immaterial
  * to a decision and would be an error to carry anyway.
  */
-export const BOTTLE_COSTS: BottleCost[] = [
-  build({
+const RECIPES: BottleInput[] = [
+  {
     sku: 'EYE CARE',
     capsuleName: 'Alaska Garlic',
-    bulkPrice: 15500,
+    bulkPrice: [
+      { from: null, amount: 15500 },
+      { from: GARLIC_ROSE_ON, amount: 16500 },
+    ],
     bulkCapsules: 500,
     capsulesPerBottle: 60,
     packaging: [BOTTLE, FOAM, SHRINK, { label: 'Label', amount: 300, detail: 'Printed wrap label' }],
     price: 39900,
-  }),
-  build({
+  },
+  {
     sku: 'TESTOMAXX',
     capsuleName: 'Alingatong',
-    bulkPrice: 8000,
+    bulkPrice: [{ from: null, amount: 8000 }],
     bulkCapsules: 100,
     capsulesPerBottle: 30,
     packaging: [BOTTLE, FOAM, SHRINK, STICKER],
     price: 39900,
-  }),
-  build({
+  },
+  {
     sku: 'GOLDEN EAR',
     capsuleName: 'Alingatong',
-    bulkPrice: 8000,
+    bulkPrice: [{ from: null, amount: 8000 }],
     bulkCapsules: 100,
     capsulesPerBottle: 30,
     packaging: [BOTTLE, FOAM, SHRINK, STICKER],
     price: 39800,
     statedAs: 'TESTOMAXX',
-  }),
-  build({
+  },
+  {
     sku: 'ALMUTRIA',
     capsuleName: 'Alingatong',
-    bulkPrice: 8000,
+    bulkPrice: [{ from: null, amount: 8000 }],
     bulkCapsules: 100,
     capsulesPerBottle: 30,
     packaging: [BOTTLE, FOAM, SHRINK, STICKER],
     price: 39800,
     statedAs: 'TESTOMAXX',
-  }),
+  },
   // BELLY SLIM PLUS is built like EYE CARE, not like TESTOMAXX.
   //
   // It was first recorded as a PHP40 TESTOMAXX-style build on the owner's
@@ -163,16 +201,19 @@ export const BOTTLE_COSTS: BottleCost[] = [
   // a cheaper build makes a product look better, so it is worth being explicit
   // that this came from the owner describing the physical bottle rather than
   // from anything that flatters the number.
-  build({
+  {
     sku: 'BELLY SLIM PLUS',
     capsuleName: 'Alaska Garlic',
-    bulkPrice: 15500,
+    bulkPrice: [
+      { from: null, amount: 15500 },
+      { from: GARLIC_ROSE_ON, amount: 16500 },
+    ],
     bulkCapsules: 500,
     capsulesPerBottle: 60,
     packaging: [BOTTLE, FOAM, SHRINK, { label: 'Label', amount: 300, detail: 'Printed wrap label' }],
     price: 39800,
     statedAs: 'EYE CARE',
-  }),
+  },
 ]
 
 export const bottleCost = (sku: string) => BOTTLE_COSTS.find((b) => b.sku === sku) ?? null
@@ -185,5 +226,23 @@ export const bottleCost = (sku: string) => BOTTLE_COSTS.find((b) => b.sku === sk
  * EYE CARE is cheaper, at PHP34.60, so the spread is PHP5.40 and the choice
  * moves the bottom line very little — which is the point. It is a safe
  * default, not a guess that matters.
+ */
+const today = () => new Date().toISOString().slice(0, 10)
+
+/** Every bottle cost as at a date. Defaults to today. */
+export function bottleCostsAsOf(asOf: string = today()): BottleCost[] {
+  return RECIPES.map((r) => build(r, asOf))
+}
+
+export const BOTTLE_COSTS: BottleCost[] = bottleCostsAsOf()
+
+/**
+ * The dearest bottle, used wherever a single conservative figure is needed.
+ *
+ * Deliberately the MAXIMUM across products, not an average: the aggregate P&L
+ * does not know which product a parcel held, so it charges the most expensive
+ * one. The garlic rise does not move this at all — PHP35.80 is still below the
+ * PHP40.00 the Alingatong products cost — which is why headline profit is
+ * unaffected by it.
  */
 export const PRUDENT_UNIT_COST = Math.max(...BOTTLE_COSTS.map((b) => b.total))
