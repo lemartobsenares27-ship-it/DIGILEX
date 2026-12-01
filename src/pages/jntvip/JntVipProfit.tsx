@@ -15,6 +15,7 @@ import { formatNumber, formatPercent } from '../../lib/format'
 import { useLiveTable } from '../../hooks/useLiveTable'
 import { jntVipDb } from '../../lib/jntvip/db'
 import { profitAndLoss, costStack, unitEconomics, bottlesForProfit, atPrice, profitByMonth, profitByPeriod } from '../../lib/jntvip/profit'
+import { AD_COMPLETE_THROUGH } from '../../lib/jntvip/adSpend'
 import { BOTTLE_COSTS } from '../../lib/jntvip/bottleCost'
 import { fixedCostPerDay, toOperatingExpenses } from '../../lib/jntvip/operatingCosts'
 import OperatingExpenseEditor from './OperatingExpenseEditor'
@@ -181,16 +182,21 @@ export default function JntVipProfit() {
                       {peso(-m.cogs)}
                       {!m.hasParcels && <span className="ml-1 text-xs" style={{ color: 'var(--status-warning-ink)' }}>est</span>}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular" style={{ color: 'var(--text-secondary)' }}>{peso(-m.adSpend)}</td>
+                    <td className="py-2 pr-4 text-right tabular" style={{ color: m.adsIncomplete ? 'var(--status-critical)' : 'var(--text-secondary)' }}>
+                      {peso(-m.adSpend)}
+                      {m.adsIncomplete && (
+                        <span className="ml-1 text-xs" title="Ad spend is not fully read for this period, so this is a floor and the profit beside it is a ceiling.">partial</span>
+                      )}
+                    </td>
                     <td className="py-2 pr-4 text-right tabular" style={{ color: 'var(--text-secondary)' }}>{peso(-m.operating)}</td>
                     <td className="py-2 pr-4 text-right tabular font-semibold" style={{ color: m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
                       {peso(m.profit)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular" style={{ color: m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
-                      {formatPercent(m.margin)}
+                    <td className="py-2 pr-4 text-right tabular" style={{ color: m.adsIncomplete ? 'var(--text-muted)' : m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
+                      {m.adsIncomplete ? `≤ ${formatPercent(m.margin)}` : formatPercent(m.margin)}
                     </td>
                     <td className="py-2 text-right tabular font-medium" style={{ color: m.roas >= 1.9 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
-                      {m.roas > 0 ? `${m.roas.toFixed(2)}x` : '—'}
+                      {m.roas > 0 ? `${m.adsIncomplete ? '≤ ' : ''}${m.roas.toFixed(2)}x` : '—'}
                     </td>
                   </tr>
                 ))}
@@ -205,6 +211,19 @@ export default function JntVipProfit() {
               ads were costing more than customers were paying. {latest.label} made{' '}
               {peso(latest.profit)} at {latest.roas.toFixed(2)}x. The blended total below still shows
               the loss, because it averages the two.
+            </p>
+          )}
+
+          {periods.some((x) => x.adsIncomplete) && (
+            <p
+              className="mt-3 rounded-lg p-3 text-sm"
+              style={{ background: 'color-mix(in srgb, var(--status-critical) 12%, transparent)', color: 'var(--text-primary)' }}
+            >
+              <strong>Periods marked “partial” are not finished figures.</strong> Their revenue runs
+              to the end of the period but their advertising is only read to {AD_COMPLETE_THROUGH},
+              so the ad column is a floor and the profit, margin and ROAS beside it are ceilings.
+              A period in this state always looks like your best one. It is not — it is the one
+              whose bills have not arrived. Load the missing card statements before acting on it.
             </p>
           )}
 

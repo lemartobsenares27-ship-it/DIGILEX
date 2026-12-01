@@ -6,8 +6,8 @@
 // so the file never got in. That is fixed, but a fresh browser is still an
 // empty table, and the statements are seeded for exactly this reason.
 //
-// So the export is seeded too: 2,665 parcels dispatched 2026-09-15 to
-// 2026-11-16, from three exports, checked before being written down. No
+// So the export is seeded too: 3,245 parcels dispatched 2026-09-15 to
+// 2026-11-28, from four exports, checked before being written down. No
 // duplicate waybills, no negative amounts, no parcel delivered before it
 // shipped, every row dated. Shipping reconciles to the centavo against every
 // statement that overlaps them, and RTS against all the late-October ones.
@@ -29,8 +29,8 @@
 // rows, and only those: a parcel the owner imported from a file themselves
 // carries its `raw` record and is never touched.
 //
-// Stored as a positional array rather than objects: at 2,665 rows the key
-// names would be most of the file, and this keeps it to 474 KB.
+// Stored as a positional array rather than objects: at 3,245 rows the key
+// names would be most of the file, and this keeps it to 579 KB.
 
 import raw from '../../data/jntParcels.json'
 import type { JntVipParcelRow } from './types'

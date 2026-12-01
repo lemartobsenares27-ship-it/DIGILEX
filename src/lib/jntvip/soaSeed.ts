@@ -128,6 +128,35 @@ export const SEED_STATEMENTS: SeedSoa[] = [
   { soaNumber: 'SOA202611101110MNL-V11913', periodFrom: '2026-11-10', periodTo: '2026-11-10', cod: 2467100, commission: 67851, vat: 8142, shipping: 376000, rtsFee: 27750, adjustments: 0, net: 1987357, received: 1987357, receivedOn: '2026-11-11', ref: 'UB704676' },
   { soaNumber: 'SOA202611111111MNL-V11913', periodFrom: '2026-11-11', periodTo: '2026-11-11', cod: 1694500, commission: 46602, vat: 5592, shipping: 350100, rtsFee: 19000, adjustments: 0, net: 1273206, received: 1273206, receivedOn: '2026-11-12', ref: 'UB766369' },
   { soaNumber: 'SOA202611121112MNL-V11913', periodFrom: '2026-11-12', periodTo: '2026-11-12', cod: 2248300, commission: 61832, vat: 7420, shipping: 456700, rtsFee: 9500, adjustments: 0, net: 1712848, received: 1712848, receivedOn: '2026-11-13', ref: 'UB1116433' },
+  // ------------------------------------------------------------------
+  // 13 to 26 November. Eight statements, seven of them read from the PDF
+  // and all eight matched to a UnionBank credit.
+  //
+  // Every one reconciles internally to the centavo, and shipping matches the
+  // parcel export EXACTLY — PHP0.00 across 571 parcels — which also confirms
+  // J&T is applying the lower rates that started on 14 November (the top tier
+  // fell from PHP95-101 to PHP76-90).
+  //
+  // THE FIRST ROW HAS NO PDF. There is no statement on file for 13-15
+  // November; the periods jump from the 12th to the 16th. It was reconstructed
+  // from the parcel export: 149 parcels delivered collecting PHP68,476.00,
+  // confirmed line by line against the POS on all 149 with zero mismatches,
+  // less commission, VAT, shipping on 188 dispatches and RTS on 14 returns.
+  //
+  // That arithmetic lands on PHP51,395.19, and UnionBank shows exactly
+  // PHP51,395.19 credited on 19 November as UB657842 — so the statement
+  // plainly exists and was paid; only the document is missing. It is numbered
+  // RECONSTRUCTED-... rather than given a guessed SOA number, so that when the
+  // real PDF arrives it imports as itself instead of colliding with a number
+  // nobody at J&T ever issued.
+  { soaNumber: 'RECONSTRUCTED-20261113-20261115', periodFrom: '2026-11-13', periodTo: '2026-11-15', cod: 6847600, commission: 188331, vat: 22600, shipping: 1441400, rtsFee: 55750, adjustments: 0, net: 5139519, received: 5139519, receivedOn: '2026-11-19', ref: 'UB657842' },
+  { soaNumber: 'SOA202611161118MNL-V11913', periodFrom: '2026-11-16', periodTo: '2026-11-18', cod: 6609500, commission: 181776, vat: 21813, shipping: 1402200, rtsFee: 73000, adjustments: 0, net: 4930711, received: 4930711, receivedOn: '2026-11-19', ref: 'UB657785' },
+  { soaNumber: 'SOA202611191119MNL-V11913', periodFrom: '2026-11-19', periodTo: '2026-11-19', cod: 2493000, commission: 68558, vat: 8227, shipping: 321800, rtsFee: 32000, adjustments: 0, net: 2062415, received: 2062415, receivedOn: '2026-11-20', ref: 'UB845736' },
+  { soaNumber: 'SOA202611201122MNL-V11913', periodFrom: '2026-11-20', periodTo: '2026-11-22', cod: 6545000, commission: 179996, vat: 21600, shipping: 1084100, rtsFee: 58250, adjustments: 0, net: 5201054, received: 5201054, receivedOn: '2026-11-23', ref: 'UB1389063' },
+  { soaNumber: 'SOA202611231123MNL-V11913', periodFrom: '2026-11-23', periodTo: '2026-11-23', cod: 2358900, commission: 64866, vat: 7784, shipping: 453000, rtsFee: 10750, adjustments: 0, net: 1822500, received: 1822500, receivedOn: '2026-11-24', ref: 'UB596606' },
+  { soaNumber: 'SOA202611241124MNL-V11913', periodFrom: '2026-11-24', periodTo: '2026-11-24', cod: 2014000, commission: 55390, vat: 6647, shipping: 352300, rtsFee: 46450, adjustments: 0, net: 1553213, received: 1553213, receivedOn: '2026-11-25', ref: 'UB864064' },
+  { soaNumber: 'SOA202611251125MNL-V11913', periodFrom: '2026-11-25', periodTo: '2026-11-25', cod: 1969700, commission: 54169, vat: 6500, shipping: 355200, rtsFee: 43100, adjustments: 0, net: 1510731, received: 1510731, receivedOn: '2026-11-26', ref: 'UB783036' },
+  { soaNumber: 'SOA202611261126MNL-V11913', periodFrom: '2026-11-26', periodTo: '2026-11-26', cod: 2004800, commission: 55132, vat: 6616, shipping: 309200, rtsFee: 33400, adjustments: 0, net: 1600452, received: 1600452, receivedOn: '2026-11-27', ref: 'UB1532877' },
 ]
 
 export interface SoaSeedResult {

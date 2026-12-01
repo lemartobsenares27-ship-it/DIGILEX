@@ -28,7 +28,7 @@
 
 import type { JntVipSoaCheckRow, JntVipParcelRow } from './types'
 import { directPaymentsBetween } from './directPayments'
-import { adSpendBetween, AD_CHARGES } from './adSpend'
+import { adSpendBetween, AD_CHARGES, AD_COMPLETE_THROUGH } from './adSpend'
 import { BOTTLE_COSTS, PRUDENT_UNIT_COST } from './bottleCost'
 import {
   chargeOperatingExpenses,
@@ -386,6 +386,17 @@ export interface ProfitPeriod {
   roas: number
   /** False where no parcels cover this month, so its product cost is inferred. */
   hasParcels: boolean
+  /**
+   * True when the period runs past the last day advertising is fully read.
+   *
+   * This is the most dangerous state a period can be in, because it looks
+   * like the best one. Revenue is counted to the end of the period while ad
+   * spend stops early, so margin and ROAS both read far too high — November
+   * 2026 showed 33.6% and 4.64x the moment its parcels were loaded, against
+   * 9.3% and 2.22x in a fully-costed October. Nothing improved; the costs
+   * simply had not arrived.
+   */
+  adsIncomplete: boolean
 }
 
 /** How finely the statements are grouped before the same sum is run over them. */
@@ -479,6 +490,7 @@ export function profitByPeriod(
 
       return {
         key,
+        adsIncomplete: to > AD_COMPLETE_THROUGH,
         label:
           grain === 'month'
             ? new Date(key + '-01T00:00:00Z').toLocaleString('en-PH', {
