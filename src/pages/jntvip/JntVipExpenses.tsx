@@ -19,7 +19,7 @@ import PageHeader from '../../components/PageHeader'
 import { useLiveTable } from '../../hooks/useLiveTable'
 import { jntVipDb } from '../../lib/jntvip/db'
 import type { JntVipOperatingExpenseRow, JntVipSoaCheckRow, JntVipParcelRow } from '../../lib/jntvip/types'
-import { OPERATING_EXPENSES, toOperatingExpenses } from '../../lib/jntvip/operatingCosts'
+import { OPERATING_EXPENSES, toOperatingExpenses, CSR_NEW_RATE_FROM } from '../../lib/jntvip/operatingCosts'
 import { profitAndLoss } from '../../lib/jntvip/profit'
 import { AD_CARDS, AD_COMPLETE_THROUGH, UNREAD_AD_CARDS, adSpendBySource, accruedBetween } from '../../lib/jntvip/adSpend'
 import OperatingExpenseEditor from './OperatingExpenseEditor'
@@ -296,6 +296,15 @@ export default function JntVipExpenses() {
           <p className="mt-3 text-xs" style={{ color: 'var(--status-warning-ink)' }}>
             Returns could not be counted for part of this period, so fulfilment is understated — a
             parcel that comes back was still picked and packed.
+          </p>
+        )}
+        {p.from < CSR_NEW_RATE_FROM && (
+          <p className="mt-3 text-xs" style={{ color: 'var(--status-warning-ink)' }}>
+            One open question on this period: <strong>two</strong> CSR admins are charged from{' '}
+            {CSR_NEW_RATE_FROM}, because that is the day it was stated. Before it, only{' '}
+            <strong>one</strong> is charged — nobody has said when the second started. If both were
+            working in September and October, payroll and lunches here are short by a second CSR
+            and so is the loss. It is not guessed at either way.
           </p>
         )}
       </Card>

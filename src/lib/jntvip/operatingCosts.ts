@@ -43,13 +43,28 @@ export interface OperatingExpense {
 export const CSR_RATE_CHANGES_ON = '2026-10-01'
 
 /**
- * The day the CSR admin moved to PHP875 a day, five days a week, 8am-6pm.
+ * The day BOTH CSR admins moved to PHP870 a day, five days a week, 8am-6pm.
  *
- * Stated by the owner on 17 November 2026. The earlier PHP550 x 6 row is closed
- * at this date rather than rewritten, so September to mid-November stay costed
- * at what was actually paid then.
+ * Stated by the owner on 1 December 2026: "starting november 16 until to
+ * recent both 2 csr admin is 870 per day". Two corrections in one sentence —
+ * the date is the 16th, not the 17th, and there are TWO of them, not one. The
+ * day rate barely moved (PHP875 to PHP870); the headcount doubled the cost.
+ *
+ * PHP870 is read as EACH. That is the natural reading of "both 2 csr admin is
+ * 870 per day" and it is also the dearer one, which is how an unsettled rate
+ * is treated throughout this file: overstate payroll rather than flatter
+ * profit.
+ *
+ * The earlier PHP550 x 6 row is CLOSED at this date rather than rewritten, so
+ * September to mid-November stay costed at what was actually paid then.
+ *
+ * WHAT THIS STILL DOES NOT SAY: when the second CSR started. Every row before
+ * this date charges ONE person, because one is all anybody has stated for that
+ * period. If both were on the payroll in September and October those months are
+ * short by a second CSR's wages and lunches, and the owner is the only person
+ * who can say. It is surfaced on the Expenses page rather than guessed at.
  */
-export const CSR_NEW_RATE_FROM = '2026-11-17'
+export const CSR_NEW_RATE_FROM = '2026-11-16'
 
 /** An average calendar month, used to pro-rate monthly bills across a statement period. */
 export const DAYS_PER_MONTH = 30.4375
@@ -187,7 +202,7 @@ export const OPERATING_EXPENSES: OperatingExpense[] = [
   // identified them.
   {
     key: 'staff-csr-stated',
-    label: 'CSR admin (to 16 Nov)',
+    label: 'CSR admin (to 15 Nov)',
     basis: 'PER_DAY',
     rate: 55000,
     // Six, not seven. Stated as "6 or 5 days", and six is the dearer of the
@@ -197,21 +212,34 @@ export const OPERATING_EXPENSES: OperatingExpense[] = [
     effectiveTo: CSR_NEW_RATE_FROM,
     detail: 'PHP550 a day, six days a week (stated as six or five)',
   },
-  // From 17 November the terms changed: PHP875 a day, five days a week, 8am to
-  // 6pm. Dearer per day and fewer days, so the week goes from PHP3,300 to
-  // PHP4,375 — PHP1,075 a week, about PHP4,660 a month, more payroll.
+  // From 16 November: TWO CSR admins at PHP870 a day each, five days a week,
+  // 8am to 6pm. PHP1,740 a day, PHP8,700 a week — against the PHP3,300 a week
+  // one CSR cost at PHP550 x 6. That is PHP5,400 a week, about PHP23,400 a
+  // month, of payroll the model was not charging.
+  //
+  // ONE ROW FOR TWO PEOPLE, which the rest of this file argues against. It is
+  // deliberate. Payroll is split per person wherever the people differ, and
+  // these two do not: same rate, same rota, same terms, stated together in one
+  // breath. Two identical rows would add a line to every expense table and no
+  // information. The headcount is in the label and in the detail so the figure
+  // cannot be mistaken for one person on a very good wage.
+  //
+  // The key still says nov17 because a key is an identifier, not a date.
+  // Renaming it would make every browser that already holds the old row seed a
+  // second one beside it and charge the CSRs twice — the exact trap the retired
+  // rows below exist to document. The date moved; the identity did not.
   //
   // The old row is CLOSED at this date rather than edited. Editing it would
   // restate every month already closed at a rate nobody was paid then, which
   // is the one thing a cost model must never do.
   {
     key: 'staff-csr-nov17',
-    label: 'CSR admin',
+    label: 'CSR admin x2',
     basis: 'PER_DAY',
-    rate: 87500,
+    rate: 174000,
     daysPerWeek: 5,
     effectiveFrom: CSR_NEW_RATE_FROM,
-    detail: 'PHP875 a day, five days a week, 8am-6pm — stated 17 Nov 2026',
+    detail: 'PHP870 a day each, two of them, five days a week, 8am-6pm — stated 1 Dec 2026',
   },
   // Merienda for both staff: PHP50 a day between them, stated 17 Nov 2026 and
   // described as how it has always worked, so it is charged from the start
@@ -256,20 +284,23 @@ export const OPERATING_EXPENSES: OperatingExpense[] = [
   {
     key: 'staff-lunch-csr-stated',
     basis: 'PER_DAY',
-    label: 'Lunch (CSR admin, to 16 Nov)',
+    label: 'Lunch (CSR admin, to 15 Nov)',
     rate: 15000,
     daysPerWeek: 6,
     effectiveTo: CSR_NEW_RATE_FROM,
     detail: 'PHP150 a day, six days a week (the rota stated for that period)',
   },
+  // TWO lunches from 16 November, because there are two CSRs. PHP300 a day on
+  // their rota, not PHP150 — the lunch follows the head, which is the whole
+  // reason this cost is charged per person instead of as a flat pair rate.
   {
     key: 'staff-lunch-csr-nov17',
     basis: 'PER_DAY',
-    label: 'Lunch (CSR admin)',
-    rate: 15000,
+    label: 'Lunch (CSR admin x2)',
+    rate: 30000,
     daysPerWeek: 5,
     effectiveFrom: CSR_NEW_RATE_FROM,
-    detail: 'PHP150 a day, five days a week — stated 17 Nov 2026',
+    detail: 'PHP150 a day each, two of them, five days a week — stated 1 Dec 2026',
   },
   {
     key: 'staff-csr-probation',
@@ -331,6 +362,89 @@ export const OPERATING_EXPENSES: OperatingExpense[] = [
     basis: 'PER_MONTH',
     rate: 100000,
     detail: 'Monthly connection, pro-rated across the period',
+  },
+]
+
+/**
+ * Owner-stated changes to rows a browser may ALREADY HOLD.
+ *
+ * `seedOperatingExpenses` only ever adds a key it has not seen, because the
+ * constants above are a starting point and an owner who edits a rate has to
+ * keep their figure. That is the right default and it has a hole in it: a
+ * correction to a rate the owner never touched would never reach them, because
+ * their browser seeded the old row weeks ago and will not seed it again. The
+ * CSR rate would have gone on reading PHP875 for one person on every machine
+ * that had already loaded the app.
+ *
+ * Worse, a row that is CLOSED in this file but open-ended in the browser gets
+ * charged alongside its replacement. The Meralco estimate shipped exactly that
+ * way: `electricity-nov` seeded as a new key while `electricity` stayed
+ * open-ended, so both were billed. The correction below shuts it.
+ *
+ * So each entry states what the row must still LOOK LIKE to be eligible. `was`
+ * is the exact value this file once seeded. If any of those fields has moved,
+ * the row has been edited by hand and is left alone — a hand figure always
+ * beats a seeded one, the same rule `parcelSeed.ts` applies with its `raw`
+ * guard. Nothing here overwrites a number the owner typed.
+ */
+interface ExpenseCorrection {
+  key: string
+  /** The seeded value the row must still carry. Any drift means hands off. */
+  was: Record<string, unknown>
+  set: Partial<OperatingExpense>
+  why: string
+}
+
+const EXPENSE_CORRECTIONS: ExpenseCorrection[] = [
+  {
+    // Two CSRs at PHP870 each, from the 16th, not one at PHP875 from the 17th.
+    key: 'staff-csr-nov17',
+    was: { rate: 87500, effectiveFrom: '2026-11-17' },
+    set: {
+      label: 'CSR admin x2',
+      rate: 174000,
+      effectiveFrom: CSR_NEW_RATE_FROM,
+      detail: 'PHP870 a day each, two of them, five days a week, 8am-6pm — stated 1 Dec 2026',
+    },
+    why: 'Two CSR admins at PHP870 a day each from 16 Nov 2026',
+  },
+  {
+    key: 'staff-lunch-csr-nov17',
+    was: { rate: 15000, effectiveFrom: '2026-11-17' },
+    set: {
+      label: 'Lunch (CSR admin x2)',
+      rate: 30000,
+      effectiveFrom: CSR_NEW_RATE_FROM,
+      detail: 'PHP150 a day each, two of them, five days a week — stated 1 Dec 2026',
+    },
+    why: 'Two lunches from 16 Nov 2026, because there are two CSRs',
+  },
+  {
+    // The old rate ran out ON the 15th: `effectiveTo` is the day the rate
+    // stops, which is the day its replacement starts.
+    key: 'staff-csr-stated',
+    was: { effectiveTo: '2026-11-17' },
+    set: { label: 'CSR admin (to 15 Nov)', effectiveTo: CSR_NEW_RATE_FROM },
+    why: 'The single-CSR rate ran to 15 Nov, not 16 Nov',
+  },
+  {
+    key: 'staff-lunch-csr-stated',
+    was: { effectiveTo: '2026-11-17' },
+    set: { label: 'Lunch (CSR admin, to 15 Nov)', effectiveTo: CSR_NEW_RATE_FROM },
+    why: 'Same boundary as the pay row it follows',
+  },
+  {
+    // THE DOUBLE CHARGE. A browser holding this row open-ended was billed the
+    // PHP6,000 estimate AND the PHP5,131.99 actual in the same month, because
+    // the replacement arrived as a new key and nothing ever closed the old one.
+    key: 'electricity',
+    was: { rate: 600000, effectiveTo: null },
+    set: {
+      label: 'Electricity (Meralco, estimated to Oct)',
+      effectiveTo: '2026-11-01',
+      detail: 'The monthly Meralco bill, pro-rated across the period',
+    },
+    why: 'Closes the PHP6,000 estimate at 31 Oct so the real bill does not stack on top of it',
   },
 ]
 
@@ -510,6 +624,22 @@ export async function seedOperatingExpenses(): Promise<void> {
         })
       }
     }
+  }
+
+  // Corrections to rows this browser already holds. See EXPENSE_CORRECTIONS:
+  // every one is guarded on the value it is replacing, so an owner-edited rate
+  // survives and only an untouched seeded figure is moved.
+  for (const c of EXPENSE_CORRECTIONS) {
+    const row = existing.find((r) => r.key === c.key)
+    if (!row?.id) continue
+    const untouched = Object.entries(c.was).every(
+      ([k, v]) => (row as unknown as Record<string, unknown>)[k] === v,
+    )
+    if (!untouched) continue
+    await jntVipDb.operatingExpenses.update(row.id, {
+      ...c.set,
+      updatedAt: new Date().toISOString(),
+    })
   }
 
   const missing = OPERATING_EXPENSES.filter((e) => !seen.has(e.key))

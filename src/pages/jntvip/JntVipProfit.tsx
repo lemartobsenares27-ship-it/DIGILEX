@@ -15,11 +15,17 @@ import { formatNumber, formatPercent } from '../../lib/format'
 import { useLiveTable } from '../../hooks/useLiveTable'
 import { jntVipDb } from '../../lib/jntvip/db'
 import { profitAndLoss, costStack, unitEconomics, bottlesForProfit, atPrice, profitByMonth, profitByPeriod } from '../../lib/jntvip/profit'
-import { AD_COMPLETE_THROUGH } from '../../lib/jntvip/adSpend'
+import {
+  AD_COMPLETE_THROUGH,
+  UNREAD_AD_CARDS,
+  ACCRUED_AD_SPEND,
+  adChargesBetween,
+  adSpendBySource,
+  accruedBetween,
+} from '../../lib/jntvip/adSpend'
 import { BOTTLE_COSTS } from '../../lib/jntvip/bottleCost'
 import { fixedCostPerDay, toOperatingExpenses } from '../../lib/jntvip/operatingCosts'
 import OperatingExpenseEditor from './OperatingExpenseEditor'
-import { adChargesBetween, adSpendBySource, accruedBetween, ACCRUED_AD_SPEND } from '../../lib/jntvip/adSpend'
 import type { JntVipSoaCheckRow, JntVipParcelRow, JntVipOperatingExpenseRow } from '../../lib/jntvip/types'
 
 const peso = (c: number) =>
@@ -86,6 +92,20 @@ export default function JntVipProfit() {
   const turned = months.length >= 2 && months[months.length - 2].profit < 0 && latest != null && latest.profit > 0
   // The first period that made money, at whatever grain is showing. Where the
   // line was crossed is the question the blended total cannot answer at all.
+  // The span a Meta-wide export covers, as one range.
+  //
+  // It matters because "unread card" and "unmeasured spend" are different
+  // problems and the banner used to conflate them. An export taken across all
+  // six ad accounts measures the TOTAL regardless of which card settles it, so
+  // inside its window an unread Maya statement changes the attribution and not
+  // the amount. Outside it, the same unread card is spend nobody has counted.
+  const accrualCover = useMemo(() => {
+    if (ACCRUED_AD_SPEND.length === 0) return null
+    const from = ACCRUED_AD_SPEND.reduce((a, x) => (x.from < a ? x.from : a), ACCRUED_AD_SPEND[0].from)
+    const to = ACCRUED_AD_SPEND.reduce((a, x) => (x.to > a ? x.to : a), ACCRUED_AD_SPEND[0].to)
+    return `${from} to ${to}`
+  }, [])
+
   const crossed = useMemo(() => {
     const i = periods.findIndex((x) => x.profit > 0)
     return i > 0 ? periods[i] : null
@@ -219,11 +239,23 @@ export default function JntVipProfit() {
               className="mt-3 rounded-lg p-3 text-sm"
               style={{ background: 'color-mix(in srgb, var(--status-critical) 12%, transparent)', color: 'var(--text-primary)' }}
             >
-              <strong>Periods marked “partial” are not finished figures.</strong> Their revenue runs
-              to the end of the period but their advertising is only read to {AD_COMPLETE_THROUGH},
-              so the ad column is a floor and the profit, margin and ROAS beside it are ceilings.
-              A period in this state always looks like your best one. It is not — it is the one
-              whose bills have not arrived. Load the missing card statements before acting on it.
+              <strong>Periods marked “partial” are not finished figures.</strong> Their revenue
+              runs to the end of the period; their advertising does not come entirely from
+              statements. {UNREAD_AD_CARDS.map((c) => c.label).join(' and ')}{' '}
+              {UNREAD_AD_CARDS.length === 1 ? 'has' : 'have'} never been read, which is what holds
+              the fully-verified date at {AD_COMPLETE_THROUGH}.
+              {accrualCover && (
+                <>
+                  {' '}Two things follow from that, and they are not the same thing. Across{' '}
+                  <strong>{accrualCover}</strong> a Meta export measures spend on every ad account
+                  at once, so what is unknown there is which card paid, not how much was spent —
+                  those days are close to right. Outside it, an unread card is spending nobody has
+                  measured at all.
+                </>
+              )}{' '}
+              So the ad column is a floor and the profit, margin and ROAS beside it are ceilings. A
+              period in this state always looks like your best one. It is not — it is the one whose
+              bills have not arrived.
             </p>
           )}
 
