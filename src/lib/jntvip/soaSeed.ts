@@ -164,6 +164,43 @@ export const SEED_STATEMENTS: SeedSoa[] = [
   { soaNumber: 'SOA202611241124MNL-V11913', periodFrom: '2026-11-24', periodTo: '2026-11-24', cod: 2014000, commission: 55390, vat: 6647, shipping: 352300, rtsFee: 46450, adjustments: 0, net: 1553213, received: 1553213, receivedOn: '2026-11-25', ref: 'UB864064' },
   { soaNumber: 'SOA202611251125MNL-V11913', periodFrom: '2026-11-25', periodTo: '2026-11-25', cod: 1969700, commission: 54169, vat: 6500, shipping: 355200, rtsFee: 43100, adjustments: 0, net: 1510731, received: 1510731, receivedOn: '2026-11-26', ref: 'UB783036' },
   { soaNumber: 'SOA202611261126MNL-V11913', periodFrom: '2026-11-26', periodTo: '2026-11-26', cod: 2004800, commission: 55132, vat: 6616, shipping: 309200, rtsFee: 33400, adjustments: 0, net: 1600452, received: 1600452, receivedOn: '2026-11-27', ref: 'UB1532877' },
+  // 27-30 November, issued 1 Dec 2026 10:32. The statement that closes the
+  // month, and the one that proves the parcel export is not truncated.
+  //
+  // SHIPPING IS THE PROOF. PHP5,853.00 billed, and the export's parcels
+  // dispatched 27-30 November come to PHP5,853.00 — on 79 parcels, all of
+  // them sent on the 27th and 28th. The export was not cut short on the
+  // 28th: the business dispatched nothing on the 29th or 30th, and J&T's own
+  // statement agrees to the centavo.
+  //
+  // COD matched only after a mistake of mine was undone. Parcels with a POD
+  // timestamp in the window come to PHP72,136, which is PHP11,816 more than
+  // the statement, and for about an hour that looked like money J&T had
+  // collected and not declared. It is not. Twenty-seven of those parcels are
+  // RETURNS: a return carries a POD time, because something was signed, and
+  // the Cod column still shows what the customer would have paid. Nobody paid
+  // it. Count the 129 genuinely DELIVERED parcels and the total is
+  // PHP60,320.00, exactly the statement. A declared COD is not a collected
+  // one, and a return's POD is a signature at the warehouse, not at a door.
+  //
+  // Commission ties at PHP1,658.82 only when 2.75% is rounded PER PARCEL and
+  // then summed; 2.75% of the total is PHP1,658.80, two centavos out. VAT and
+  // net both tie exactly.
+  //
+  // RTS IS THE ONE LINE THAT DOES NOT TIE, AND IT IS NOT AN ERROR.
+  // PHP1,155.50 billed against PHP1,053.00 of 50%-of-freight on the returns
+  // whose POD falls inside the window — PHP102.50 apart. The same gap opens on
+  // every statement from 16 November and on none before it, which looked like
+  // a billing change until the whole period was added up. Over 1 Oct to
+  // 30 Nov J&T billed PHP15,345.00 of RTS against PHP15,737.00 due on every
+  // return the export holds: PHP392 UNDER the rule, not over. A return's fee
+  // lands in whatever statement J&T processes it in, which is not always the
+  // one its POD timestamp falls in, and the timing nets out. There is nothing
+  // here to claim.
+  //
+  // received is null: the statement was issued this morning and the credit
+  // normally lands the next day. On the recent pattern it arrives 1-2 Dec.
+  { soaNumber: 'SOA202611271130MNL-V11913', periodFrom: '2026-11-27', periodTo: '2026-11-30', cod: 6032000, commission: 165882, vat: 19906, shipping: 585300, rtsFee: 115550, adjustments: 0, net: 5145362, received: null, receivedOn: null, ref: null },
 ]
 
 export interface SoaSeedResult {
