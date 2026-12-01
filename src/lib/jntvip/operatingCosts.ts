@@ -301,11 +301,29 @@ export const OPERATING_EXPENSES: OperatingExpense[] = [
     detail: 'The logistics packers, at PHP6 a bottle — charged on every bottle that leaves, including ones that come back',
   },
   {
+    // ESTIMATE, CLOSED 31 OCTOBER. PHP6,000 was the figure the owner gave
+    // before any bill had been seen. The November bill then came in at
+    // PHP5,131.99, so the estimate is closed rather than edited and the real
+    // amount runs from 1 November — every month costed at PHP6,000 was costed
+    // on the best information available at the time and stays that way.
     key: 'electricity',
-    label: 'Electricity (Meralco)',
+    label: 'Electricity (Meralco, estimated to Oct)',
+    effectiveTo: '2026-11-01',
     basis: 'PER_MONTH',
     rate: 600000,
     detail: 'The monthly Meralco bill, pro-rated across the period',
+  },
+  {
+    // The actual bill, paid from MariBank on 19 November 2026: PHP5,131.99.
+    // One observed bill rather than a run of them, so it will move — but a
+    // real payment beats a round number, and it is PHP868 a month cheaper
+    // than the estimate it replaces.
+    key: 'electricity-nov',
+    label: 'Electricity (Meralco)',
+    basis: 'PER_MONTH',
+    rate: 513199,
+    effectiveFrom: '2026-11-01',
+    detail: 'The Meralco bill actually paid on 19 Nov 2026, pro-rated across the period',
   },
   {
     key: 'internet',
@@ -376,7 +394,17 @@ export function chargeOperatingExpenses(
           amount: e.rate * bottlesFulfilled,
         }
       case 'PER_MONTH': {
-        const months = days / DAYS_PER_MONTH
+        // Honours effectiveFrom/effectiveTo, which this branch used to ignore.
+        //
+        // PER_DAY had always clipped to the window; PER_MONTH simply divided
+        // the whole period by 30, so a monthly cost that was closed and
+        // replaced went on being charged for ever and its replacement was
+        // charged alongside it. Nothing had exercised that path until the
+        // Meralco estimate was closed at 31 October and the real bill started
+        // on 1 November — at which point October was billed for BOTH, a
+        // PHP5,226.83 overcharge in one month, and November for both again.
+        const span = overlapDays(days, window, e.effectiveFrom ?? null, e.effectiveTo ?? null)
+        const months = span / DAYS_PER_MONTH
         return {
           ...e,
           quantity: months,
@@ -416,9 +444,20 @@ function overlapDays(
 ): number {
   if (!window || (!from && !to)) return days
   const start = from && from > window.from ? from : window.from
-  const end = to && to < window.to ? to : window.to
-  if (end < start) return 0
-  return Math.min(days, Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1)
+
+  // `effectiveTo` is EXCLUSIVE: it is the day the rate stops applying, which
+  // every row in this file writes as the day its replacement starts
+  // (`effectiveTo: CSR_NEW_RATE_FROM` beside `effectiveFrom:
+  // CSR_NEW_RATE_FROM`). It used to be treated as inclusive, so the boundary
+  // day was billed on BOTH rows — one day of CSR pay, one of CSR lunch and a
+  // slice of electricity, every time a rate changed. Subtracting a day here
+  // is what makes "closed on the 17th" and "starts on the 17th" add up to one
+  // continuous run rather than one overlapping day.
+  const endExclusive = to != null && to < window.to
+    ? new Date(Date.parse(to) - 86400000).toISOString().slice(0, 10)
+    : window.to
+  if (endExclusive < start) return 0
+  return Math.min(days, Math.round((Date.parse(endExclusive) - Date.parse(start)) / 86400000) + 1)
 }
 
 /** The part of the bill that grows with each bottle packed. */
