@@ -18,6 +18,7 @@ const JntVipBookkeeping = lazy(() => import('../pages/jntvip/JntVipBookkeeping')
 const JntVipExecutive = lazy(() => import('../pages/jntvip/JntVipExecutive'))
 const JntVipProfit = lazy(() => import('../pages/jntvip/JntVipProfit'))
 const JntVipExpenses = lazy(() => import('../pages/jntvip/JntVipExpenses'))
+const JntVipShipping = lazy(() => import('../pages/jntvip/JntVipShipping'))
 const JntVipBills = lazy(() => import('../pages/jntvip/JntVipBills'))
 const JntVipBalanceSheet = lazy(() => import('../pages/jntvip/JntVipBalanceSheet'))
 const JntVipPlanner = lazy(() => import('../pages/jntvip/JntVipPlanner'))
@@ -205,6 +206,7 @@ export default function JntVipApp() {
           <Route path="/soa-check" element={<JntVipSoaCheck />} />
           <Route path="/profit" element={<JntVipProfit />} />
           <Route path="/expenses" element={<JntVipExpenses />} />
+          <Route path="/shipping" element={<JntVipShipping />} />
           <Route path="/bills" element={<JntVipBills />} />
           <Route path="/balance-sheet" element={<JntVipBalanceSheet />} />
           <Route path="/planner" element={<JntVipPlanner />} />
