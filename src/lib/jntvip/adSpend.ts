@@ -93,7 +93,11 @@ export const AD_CARDS: AdCard[] = [
   // truthful state. It was already true yesterday; the app just could not say
   // so, because it did not know these cards existed.
   { id: 'METROBANK', label: 'Metrobank card (…7297)', where: 'the Metrobank app', completeThrough: '2026-08-27' },
-  { id: 'PNB', label: 'PNB Travel Club card (…9771)', where: 'the PNB app', completeThrough: '2026-08-27' },
+  // PNB is READ. Its recent-transactions list ends with "Nothing Follows" on
+  // four FACEBK charges totalling PHP44,006.14 — exactly the card's
+  // outstanding balance, so the whole card is advertising and nothing is
+  // missing from it. Due on the 25th, confirmed by the owner.
+  { id: 'PNB', label: 'PNB Travel Club card (…9771)', where: 'the PNB app', completeThrough: '2026-12-01' },
   { id: 'MAYA', label: 'Maya Black card', where: 'the Maya app', completeThrough: '2026-08-27' },
 ]
 
@@ -268,9 +272,10 @@ export const ACCRUED_AD_SPEND: AccruedAdSpend[] = [
     // Lee-ad-acct-1 PHP773.19 — PHP195,080.05 in all, against PHP31,891.02
     // the app could see. PHP163,189.03 of advertising was simply absent.
     //
-    // The one card charge already recorded inside this window (GoTyme
-    // PHP15,846.32 on 16 Nov) is deducted so it is not counted twice. What
-    // remains is accrued across the window's 20 days.
+    // Card charges already verified inside this window are deducted so nothing
+    // is counted twice: GoTyme PHP15,846.32 on 16 Nov, and PNB PHP44,006.14
+    // across four FACEBK charges on 13 and 16 Nov. Every peso of PNB's balance
+    // turned out to be advertising. What remains is accrued across 20 days.
     //
     // This is Ads Manager, not a statement, and Ads Manager has understated a
     // month by PHP137,060 before — so it is an ESTIMATE and stays flagged as
@@ -279,12 +284,12 @@ export const ACCRUED_AD_SPEND: AccruedAdSpend[] = [
     // and Maya statements arrive, their real charges replace this entry.
     from: '2026-11-12',
     to: '2026-12-01',
-    amount: 17923373,
+    amount: 13522759,
     source: 'UNKNOWN',
     basis:
-      'Meta Ads Manager campaign export, 12 Nov to 1 Dec 2026, six accounts: PHP195,080.05 total spend on 987 reported purchases. Less the PHP15,846.32 GoTyme charge already recorded inside the window, leaving PHP179,233.73 accrued. Source is UNKNOWN because the export does not say which card paid, and Metrobank, PNB and Maya are all confirmed ad cards with no statement ever read.',
+      'Meta Ads Manager campaign export, 12 Nov to 1 Dec 2026, six accounts: PHP195,080.05 total spend on 987 reported purchases. Less the PHP15,846.32 GoTyme charge and the PHP44,006.14 of PNB charges now verified inside the window, leaving PHP135,227.59 accrued. Source is UNKNOWN because the export does not say which card paid, and Metrobank, PNB and Maya are all confirmed ad cards with no statement ever read.',
     supersededBy:
-      'Metrobank, PNB and Maya card statements covering 12 Nov onward, plus RCBC from 8 Nov and GoTyme from 17 Nov.',
+      'Metrobank and Maya card statements covering 12 Nov onward, plus RCBC from 8 Nov and GoTyme from 17 Nov. PNB is now read.',
   },
   // EMPTY, and that is the point: October advertising is no longer estimated
   // at all.
@@ -342,8 +347,19 @@ export function adChargesBetween(from: string, to: string): AdCharge[] {
 }
 
 /** Split by card, so the two streams can be seen separately. */
+/**
+ * Spend per card in a window.
+ *
+ * Seeded from AD_CARDS rather than a hardcoded pair. It used to start as
+ * `{ GOTYME: 0, RCBC: 0 }`, so the first charge on any third card added a
+ * number to `undefined` and the card's total rendered as NaN — which is how
+ * PNB appeared the moment its charges were entered. A card that is registered
+ * but has not spent in the window shows a clean zero, and a charge whose
+ * source is not a registered card is still counted rather than dropped.
+ */
 export function adSpendBySource(from: string, to: string): Record<AdSource, number> {
-  const out: Record<AdSource, number> = { GOTYME: 0, RCBC: 0 }
-  for (const c of adChargesBetween(from, to)) out[c.source] += c.amount
+  const out: Record<AdSource, number> = {}
+  for (const c of AD_CARDS) out[c.id] = 0
+  for (const c of adChargesBetween(from, to)) out[c.source] = (out[c.source] ?? 0) + c.amount
   return out
 }
