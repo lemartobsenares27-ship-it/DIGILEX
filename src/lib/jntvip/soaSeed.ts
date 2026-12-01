@@ -137,19 +137,26 @@ export const SEED_STATEMENTS: SeedSoa[] = [
   // J&T is applying the lower rates that started on 14 November (the top tier
   // fell from PHP95-101 to PHP76-90).
   //
-  // THE FIRST ROW HAS NO PDF. There is no statement on file for 13-15
-  // November; the periods jump from the 12th to the 16th. It was reconstructed
-  // from the parcel export: 149 parcels delivered collecting PHP68,476.00,
-  // confirmed line by line against the POS on all 149 with zero mismatches,
-  // less commission, VAT, shipping on 188 dispatches and RTS on 14 returns.
+  // THE FIRST ROW WAS RECONSTRUCTED BEFORE ITS PDF EXISTED, and the PDF then
+  // confirmed it exactly.
   //
-  // That arithmetic lands on PHP51,395.19, and UnionBank shows exactly
-  // PHP51,395.19 credited on 19 November as UB657842 — so the statement
-  // plainly exists and was paid; only the document is missing. It is numbered
-  // RECONSTRUCTED-... rather than given a guessed SOA number, so that when the
-  // real PDF arrives it imports as itself instead of colliding with a number
-  // nobody at J&T ever issued.
-  { soaNumber: 'RECONSTRUCTED-20261113-20261115', periodFrom: '2026-11-13', periodTo: '2026-11-15', cod: 6847600, commission: 188331, vat: 22600, shipping: 1441400, rtsFee: 55750, adjustments: 0, net: 5139519, received: 5139519, receivedOn: '2026-11-19', ref: 'UB657842' },
+  // There was no statement on file for 13-15 November; the periods jumped from
+  // the 12th to the 16th. It was rebuilt from the parcel export alone: 149
+  // parcels delivered collecting PHP68,476.00, checked against the POS on all
+  // 149 with zero mismatches, less commission, VAT, shipping on 188 dispatches
+  // and RTS on 14 returns. That arithmetic produced PHP51,395.19, and
+  // UnionBank showed exactly PHP51,395.19 credited on 19 November as UB657842.
+  //
+  // SOA202611131115MNL-V11913 arrived afterwards and matches on every line:
+  // COD 68,476, commission 1,883.31, VAT 226, shipping 14,414, RTS 557.50,
+  // net 51,395.19. Not one centavo apart.
+  //
+  // Worth keeping as a note about method rather than deleting. A statement can
+  // be derived from parcels and confirmed by a bank credit, without the
+  // document — which is what made it possible to say early and confidently
+  // that nothing was owed, instead of raising a claim for money that had
+  // already been paid.
+  { soaNumber: 'SOA202611131115MNL-V11913', periodFrom: '2026-11-13', periodTo: '2026-11-15', cod: 6847600, commission: 188331, vat: 22600, shipping: 1441400, rtsFee: 55750, adjustments: 0, net: 5139519, received: 5139519, receivedOn: '2026-11-19', ref: 'UB657842' },
   { soaNumber: 'SOA202611161118MNL-V11913', periodFrom: '2026-11-16', periodTo: '2026-11-18', cod: 6609500, commission: 181776, vat: 21813, shipping: 1402200, rtsFee: 73000, adjustments: 0, net: 4930711, received: 4930711, receivedOn: '2026-11-19', ref: 'UB657785' },
   { soaNumber: 'SOA202611191119MNL-V11913', periodFrom: '2026-11-19', periodTo: '2026-11-19', cod: 2493000, commission: 68558, vat: 8227, shipping: 321800, rtsFee: 32000, adjustments: 0, net: 2062415, received: 2062415, receivedOn: '2026-11-20', ref: 'UB845736' },
   { soaNumber: 'SOA202611201122MNL-V11913', periodFrom: '2026-11-20', periodTo: '2026-11-22', cod: 6545000, commission: 179996, vat: 21600, shipping: 1084100, rtsFee: 58250, adjustments: 0, net: 5201054, received: 5201054, receivedOn: '2026-11-23', ref: 'UB1389063' },
