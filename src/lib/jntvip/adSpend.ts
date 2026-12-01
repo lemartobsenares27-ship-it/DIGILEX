@@ -245,14 +245,46 @@ export interface AccruedAdSpend {
 
 export const ACCRUED_AD_SPEND: AccruedAdSpend[] = [
   {
+    // Trimmed to 8-11 November. This accrual once ran to the 17th, but
+    // 12 November onward is now covered by the Meta export below, which is
+    // the better source — it is measured across all six ad accounts rather
+    // than inferred from the gap between Ads Manager and the cards. Only the
+    // four days before that window are still an inference, pro-rated from the
+    // original PHP26,741.16 over ten days at PHP2,674.12 a day.
     from: '2026-11-08',
-    to: '2026-11-17',
-    amount: 2674116,
+    to: '2026-11-11',
+    amount: 1069646,
     source: 'UNKNOWN',
     basis:
-      "Meta Ads Manager reports PHP177,548.06 across five accounts for 25 Oct to 17 Nov. Verified card charges for 25-31 October are PHP62,798.87, leaving PHP114,749.19 of November spend; the cards now carry PHP88,008.03 of it. The GoTyme account was read in the app to 16 November, which added one charge of PHP15,846.32 on the 16th and confirmed 11-15 November was genuinely quiet rather than unread, cutting this accrual from PHP42,587.48. What remains falls after 7 November, the last day RCBC is read. The source stays UNKNOWN: new cards are in use and none is registered, so attributing this to GoTyme or RCBC would assert something nobody has checked.",
+      'Four days between the last read RCBC statement (7 Nov) and the start of the Meta export window (12 Nov). Pro-rated from the earlier 8-17 November estimate of PHP26,741.16, which was itself Ads Manager less verified card charges. Source stays UNKNOWN: Metrobank, PNB and Maya all run ads and none has ever been read.',
+    supersededBy: 'RCBC transactions for 8-11 Nov, or a Meta export covering those four days.',
+  },
+  {
+    // THE BIG ONE, and the reason November stopped reading like a miracle.
+    //
+    // Six Meta ad accounts exported for 12 Nov to 1 Dec: Lee-Ecom-Vntrs-2
+    // PHP55,501.31, Lee-Ecom-Vntrs-3 PHP48,432.28, Lee-Ecom-Vntrs-5
+    // PHP41,072.55, NimfsAct1 PHP40,733.55, alas1 PHP8,567.17 and
+    // Lee-ad-acct-1 PHP773.19 — PHP195,080.05 in all, against PHP31,891.02
+    // the app could see. PHP163,189.03 of advertising was simply absent.
+    //
+    // The one card charge already recorded inside this window (GoTyme
+    // PHP15,846.32 on 16 Nov) is deducted so it is not counted twice. What
+    // remains is accrued across the window's 20 days.
+    //
+    // This is Ads Manager, not a statement, and Ads Manager has understated a
+    // month by PHP137,060 before — so it is an ESTIMATE and stays flagged as
+    // one. But an estimate measured across every account beats a verified
+    // figure that is missing two thirds of the spend. When the Metrobank, PNB
+    // and Maya statements arrive, their real charges replace this entry.
+    from: '2026-11-12',
+    to: '2026-12-01',
+    amount: 17923373,
+    source: 'UNKNOWN',
+    basis:
+      'Meta Ads Manager campaign export, 12 Nov to 1 Dec 2026, six accounts: PHP195,080.05 total spend on 987 reported purchases. Less the PHP15,846.32 GoTyme charge already recorded inside the window, leaving PHP179,233.73 accrued. Source is UNKNOWN because the export does not say which card paid, and Metrobank, PNB and Maya are all confirmed ad cards with no statement ever read.',
     supersededBy:
-      'RCBC recent transactions from 8 Nov, and whatever new cards are in use. GoTyme is now read through.',
+      'Metrobank, PNB and Maya card statements covering 12 Nov onward, plus RCBC from 8 Nov and GoTyme from 17 Nov.',
   },
   // EMPTY, and that is the point: October advertising is no longer estimated
   // at all.
