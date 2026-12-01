@@ -92,7 +92,18 @@ export const AD_CARDS: AdCard[] = [
   // app reads as a best case until these statements arrive. That is the
   // truthful state. It was already true yesterday; the app just could not say
   // so, because it did not know these cards existed.
-  { id: 'METROBANK', label: 'Metrobank card (…7297)', where: 'the Metrobank app', completeThrough: '2026-08-27' },
+  // Metrobank is READ to 29 Nov. Fourteen posted FACEBK charges totalling
+  // PHP89,898.72, which is the statement's whole "total amount due" — so the
+  // card is nothing but advertising. One further charge of PHP5,895.00 on
+  // 30 Nov is still UNPOSTED and is deliberately not recorded: it is not a
+  // cost until it posts, and it will post about 1% higher.
+  //
+  // THE AMOUNTS HERE ARE THE POSTED ONES, NOT WHAT META BILLED. Metrobank
+  // adds exactly 1% to every charge — PHP89,008.63 billed becomes
+  // PHP89,898.72 posted, PHP890.09 of foreign-transaction fee on this card
+  // alone in a fortnight. Ads Manager never shows it, so any figure taken
+  // from Meta understates what advertising actually costs.
+  { id: 'METROBANK', label: 'Metrobank card (…7297)', where: 'the Metrobank app', completeThrough: '2026-11-29' },
   // PNB is READ. Its recent-transactions list ends with "Nothing Follows" on
   // four FACEBK charges totalling PHP44,006.14 — exactly the card's
   // outstanding balance, so the whole card is advertising and nothing is
@@ -284,12 +295,12 @@ export const ACCRUED_AD_SPEND: AccruedAdSpend[] = [
     // and Maya statements arrive, their real charges replace this entry.
     from: '2026-11-12',
     to: '2026-12-01',
-    amount: 13522759,
+    amount: 4621896,
     source: 'UNKNOWN',
     basis:
-      'Meta Ads Manager campaign export, 12 Nov to 1 Dec 2026, six accounts: PHP195,080.05 total spend on 987 reported purchases. Less the PHP15,846.32 GoTyme charge and the PHP44,006.14 of PNB charges now verified inside the window, leaving PHP135,227.59 accrued. Source is UNKNOWN because the export does not say which card paid, and Metrobank, PNB and Maya are all confirmed ad cards with no statement ever read.',
+      'Meta Ads Manager campaign export, 12 Nov to 1 Dec 2026, six accounts: PHP195,080.05 total spend on 987 reported purchases. Less the Meta-billed amounts now matched to cards inside the window — GoTyme PHP15,846.32, PNB PHP44,006.14 and Metrobank PHP89,008.63 as billed — leaving PHP46,218.96 still unmatched, most likely Maya and the unread tail of RCBC and GoTyme. Source is UNKNOWN because the export does not say which card paid, and Metrobank, PNB and Maya are all confirmed ad cards with no statement ever read.',
     supersededBy:
-      'Metrobank and Maya card statements covering 12 Nov onward, plus RCBC from 8 Nov and GoTyme from 17 Nov. PNB is now read.',
+      'The Maya statement, plus RCBC from 8 Nov and GoTyme from 17 Nov. PNB and Metrobank are now read.',
   },
   // EMPTY, and that is the point: October advertising is no longer estimated
   // at all.

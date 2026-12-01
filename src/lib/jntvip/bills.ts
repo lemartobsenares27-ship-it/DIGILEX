@@ -185,12 +185,12 @@ export const SEED_BILLS: Omit<JntVipBillRow, 'id' | 'updatedAt'>[] = [
     account: 'Metrobank',
     scope: 'BUSINESS',
     autoDebit: false,
-    note: 'Due day is not on the app screen, so none is guessed — set it. Limit PHP150,000 but only PHP99,522.14 shows available against PHP34,613.86 owed, so about PHP15,864 of the limit is held, probably by the instalment facility.',
+    note: 'Every charge on this card is Facebook. Due day still not known — set it. 63.86% used at 1 Dec, PHP54,206.28 of headroom left. Metrobank adds 1% to every Meta charge as a foreign-transaction fee.',
     paidThrough: '',
     active: true,
-    outstanding: 3461386,
+    outstanding: 8989872,
     creditLimit: 15000000,
-    balanceAsOf: '2026-11-25',
+    balanceAsOf: '2026-12-01',
   },
   {
     key: 'rcbc-card-personal',
@@ -294,6 +294,19 @@ const ONCE_OPS: BillOnceOp[] = [
   // operatingExpenses, and advertising from the card statements. Whatever BPI
   // paid for before it closed is still in those figures and is untouched here.
   { id: 'bills.bpi-removed.2026-11-25', key: 'bpi-card', remove: true },
+  {
+    // The Metrobank balance more than doubled in six days, from PHP34,613.86
+    // on 25 Nov to PHP89,898.72 on 1 Dec, as the Facebook charges landed.
+    id: 'bills.metrobank-balance.2026-12-01',
+    key: 'metrobank-card',
+    set: {
+      outstanding: 8989872,
+      creditLimit: 15000000,
+      balanceAsOf: '2026-12-01',
+      category: 'Credit card — Facebook Ads',
+      note: 'Every charge on this card is Facebook. Due day still not known — set it. 63.86% used at 1 Dec, PHP54,206.28 of headroom left. Metrobank adds 1% to every Meta charge as a foreign-transaction fee.',
+    },
+  },
 ]
 
 /**
