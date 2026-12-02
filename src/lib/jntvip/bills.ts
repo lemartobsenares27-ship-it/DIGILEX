@@ -213,13 +213,23 @@ export const SEED_BILLS: Omit<JntVipBillRow, 'id' | 'updatedAt'>[] = [
   // is advertising and all of it is already inside the ad figure — this row
   // is a payment reminder, not a second expense.
   //
-  // THE CARD NUMBER DOES NOT MATCH WHAT WAS HERE BEFORE. This row used to
-  // read "…6033-8003" with a guessed due day of the 30th, taken from an
-  // earlier screenshot. The statement says 4279-3412-0105-7035 and the 3rd.
-  // The old number is kept in the note rather than deleted: either it was
-  // wrong, or there is a third RCBC card nobody has mentioned, and only the
-  // owner can say which. Charging a card that may not exist is a smaller
-  // error than quietly losing one that does.
+  // THE CARD NUMBER CHANGED BECAUSE THE CARD DID. This row used to read
+  // "…6033-8003" with a guessed due day of the 30th. The owner confirmed on
+  // 2 December that the …8003 card was LOST and RCBC issued
+  // 4279-3412-0105-7035 against the SAME ACCOUNT. New plastic, not a new
+  // account: one balance, one credit limit, one unbroken run of charges.
+  //
+  // SO THERE IS NOTHING TO SPLIT, AND THAT IS THE POINT. Treating a
+  // replacement card as a second card would have doubled the ad total the
+  // moment both numbers appeared in the same month — the charges before the
+  // loss and after it are the same account's. adSpend.ts has only ever had
+  // one RCBC source, so the ad figure was right throughout and needed no
+  // change; only this reminder row carried the stale number.
+  //
+  // Nothing on the statement suggests the lost card was used by anyone else:
+  // every charge on it is a FACEBK line and the month's total ties to Meta's
+  // own export. Worth having checked, since a lost card is exactly where
+  // that would show.
   {
     key: 'rcbc-card-ads',
     label: 'RCBC Airmiles Visa Signature (…7035)',
@@ -229,7 +239,7 @@ export const SEED_BILLS: Omit<JntVipBillRow, 'id' | 'updatedAt'>[] = [
     account: 'RCBC',
     scope: 'BUSINESS',
     autoDebit: false,
-    note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Previously recorded as "…6033-8003" due the 30th — confirm whether that was wrong or is a separate card.',
+    note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic, so the balance and history carry straight over. Not a second card.',
     outstanding: 5256551,
     creditLimit: 10000000,
     balanceAsOf: '2026-11-08',
@@ -285,8 +295,16 @@ const CORRECTIONS: BillCorrection[] = [
       creditLimit: 10000000,
       balanceAsOf: '2026-11-08',
       paidThrough: '2026-11',
-      note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Previously recorded as "…6033-8003" due the 30th — confirm whether that was wrong or is a separate card.',
+      note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic, so the balance and history carry straight over. Not a second card.',
     },
+  },
+  {
+    // For a browser that already applied the correction above and so carries
+    // the interim note. Guarded on that exact text, so a note the owner has
+    // since rewritten is left alone.
+    key: 'rcbc-card-ads',
+    was: { note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Previously recorded as "…6033-8003" due the 30th — confirm whether that was wrong or is a separate card.' },
+    set: { note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic, so the balance and history carry straight over. Not a second card.' },
   },
   {
     key: 'maya-card',
