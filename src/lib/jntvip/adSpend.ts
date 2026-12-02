@@ -109,10 +109,31 @@ export const AD_CARDS: AdCard[] = [
   // outstanding balance, so the whole card is advertising and nothing is
   // missing from it. Due on the 25th, confirmed by the owner.
   { id: 'PNB', label: 'PNB Travel Club card (…9771)', where: 'the PNB app', completeThrough: '2026-12-01' },
-  { id: 'MAYA', label: 'Maya Black card', where: 'the Maya app', completeThrough: '2026-08-27' },
+  // MAYA IS READ. The 12 November statement arrived on 2 December and it is
+  // the one that unlocks every earlier month.
+  //
+  // PREVIOUS BALANCE 0.00, PAYMENTS 0.00. The card owed nothing at the start
+  // of its 3 November cycle and nothing was paid into it during the cycle, so
+  // there is no earlier spend sitting on this account unaccounted for. That is
+  // what lets AD_COMPLETE_THROUGH finally move: this card was the only reason
+  // September and October were marked "partial", and they were never short at
+  // all — the card had not been used yet.
+  //
+  // Twelve FACEBK charges, 5 to 12 November, summing to PHP20,166.31, which is
+  // the statement's own TOTAL AMOUNT DUE to the centavo. It says "Page 1 of 6"
+  // but page 1 carries every transaction; the rest is the regulatory footer.
+  { id: 'MAYA', label: 'Maya Black card (…2736)', where: 'the Maya app', completeThrough: '2026-11-12' },
 ]
 
 /** Ad cards with no statement read at all, so their spend is entirely missing. */
+/**
+ * Cards with no statement read at all.
+ *
+ * Keyed off the date that means "nothing has ever been read for this card",
+ * which is the day before the first statement period. Maya left this list on
+ * 2 December 2026 and it is now empty — every ad card has a statement behind
+ * it, for the first time since the cards were discovered.
+ */
 export const UNREAD_AD_CARDS = AD_CARDS.filter((c) => c.completeThrough <= '2026-08-27')
 
 export type AdSource = string
@@ -259,21 +280,16 @@ export interface AccruedAdSpend {
 }
 
 export const ACCRUED_AD_SPEND: AccruedAdSpend[] = [
-  {
-    // Trimmed to 8-11 November. This accrual once ran to the 17th, but
-    // 12 November onward is now covered by the Meta export below, which is
-    // the better source — it is measured across all six ad accounts rather
-    // than inferred from the gap between Ads Manager and the cards. Only the
-    // four days before that window are still an inference, pro-rated from the
-    // original PHP26,741.16 over ten days at PHP2,674.12 a day.
-    from: '2026-11-08',
-    to: '2026-11-11',
-    amount: 1069646,
-    source: 'UNKNOWN',
-    basis:
-      'Four days between the last read RCBC statement (7 Nov) and the start of the Meta export window (12 Nov). Pro-rated from the earlier 8-17 November estimate of PHP26,741.16, which was itself Ads Manager less verified card charges. Source stays UNKNOWN: Metrobank, PNB and Maya all run ads and none has ever been read.',
-    supersededBy: 'RCBC transactions for 8-11 Nov, or a Meta export covering those four days.',
-  },
+  // GONE, AND THE REASON MATTERS. An accrual of PHP10,696.46 stood here for
+  // 8-11 November, pro-rated at PHP2,674.12 a day from an older estimate of
+  // the gap between Ads Manager and the cards. The Maya statement now shows
+  // what was actually spent in those four days: PHP17,947.31, on that card
+  // alone. Real charges beat an apportioned guess, so the guess goes and the
+  // charges stand in its place.
+  //
+  // It was an UNDERSTATEMENT of PHP7,250.85. That is the direction these
+  // estimates have erred in every time: the spend an unread card was hiding
+  // was larger than the gap-filling figure standing in for it.
   {
     // THE BIG ONE, and the reason November stopped reading like a miracle.
     //
@@ -295,12 +311,12 @@ export const ACCRUED_AD_SPEND: AccruedAdSpend[] = [
     // and Maya statements arrive, their real charges replace this entry.
     from: '2026-11-12',
     to: '2026-12-01',
-    amount: 4621896,
+    amount: 4489596,
     source: 'UNKNOWN',
     basis:
-      'Meta Ads Manager campaign export, 12 Nov to 1 Dec 2026, six accounts: PHP195,080.05 total spend on 987 reported purchases. Less the Meta-billed amounts now matched to cards inside the window — GoTyme PHP15,846.32, PNB PHP44,006.14 and Metrobank PHP89,008.63 as billed — leaving PHP46,218.96 still unmatched, most likely Maya and the unread tail of RCBC and GoTyme. Source is UNKNOWN because the export does not say which card paid, and Metrobank, PNB and Maya are all confirmed ad cards with no statement ever read.',
+      'Meta Ads Manager campaign export, 12 Nov to 1 Dec 2026, six accounts: PHP195,080.05 total spend on 987 reported purchases. Less the Meta-billed amounts now matched to cards inside the window — GoTyme PHP15,846.32, PNB PHP44,006.14, Metrobank PHP89,008.63 as billed, and Maya PHP1,323.00 on 12 Nov from its statement — leaving PHP44,895.96 still unmatched. That remainder is the unread tail of RCBC and GoTyme plus Maya after its 12 Nov billing date. Source stays UNKNOWN because the export does not say which card paid.',
     supersededBy:
-      'The Maya statement, plus RCBC from 8 Nov and GoTyme from 17 Nov. PNB and Metrobank are now read.',
+      'Maya from 13 Nov, RCBC from 8 Nov and GoTyme from 17 Nov. PNB, Metrobank and Maya to 12 Nov are read.',
   },
   // EMPTY, and that is the point: October advertising is no longer estimated
   // at all.

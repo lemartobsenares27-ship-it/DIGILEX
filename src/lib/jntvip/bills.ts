@@ -111,19 +111,19 @@ export const SEED_BILLS: Omit<JntVipBillRow, 'id' | 'updatedAt'>[] = [
     // tracker and took it as the 12th; the Maya app itself says the payment is
     // due 2 December. The app wins — the tracker's date was stale anyway.
     key: 'maya-card',
-    label: 'Maya Black (Visa Platinum)',
+    label: 'Maya Black (…2736)',
     dueDay: 2,
     amount: 2016631,
     category: 'Credit card — Facebook Ads',
     account: 'Maya',
     scope: 'BUSINESS',
     autoDebit: false,
-    note: 'PAID 2 Dec 2026, on its due day. Online payments only, card not yet activated — so the balance on it is all online spend. The PHP49,054.51 total was read on 25 Nov and no statement has ever been read for this card, so the payment settles what fell due, not necessarily the whole balance.',
+    note: 'PAID 2 Dec 2026, on its due day. Statement of 12 Nov 2026: PHP20,166.31 due, minimum PHP604.99, limit PHP65,000 — twelve FACEBK charges from 5 to 12 Nov that sum to the total exactly. Previous balance was PHP0.00, so November was this card\u2019s first use. Outstanding below is the PHP49,054.51 read on 25 Nov less that payment: charges between 13 and 25 Nov that the December statement will bill, and a floor rather than a reading, since spending may have continued after the 25th.',
     paidThrough: '2026-12',
     active: true,
-    outstanding: 4905451,
+    outstanding: 2888820,
     creditLimit: 6500000,
-    balanceAsOf: '2026-11-25',
+    balanceAsOf: '2026-12-02',
   },
   {
     key: 'internet',
@@ -331,7 +331,20 @@ const CORRECTIONS: BillCorrection[] = [
     was: { paidThrough: '2026-11' },
     set: {
       paidThrough: '2026-12',
-      note: 'PAID 2 Dec 2026, on its due day. Online payments only, card not yet activated — so the balance on it is all online spend. The PHP49,054.51 total was read on 25 Nov and no statement has ever been read for this card, so the payment settles what fell due, not necessarily the whole balance.',
+      note: 'PAID 2 Dec 2026, on its due day. Statement of 12 Nov 2026: PHP20,166.31 due, minimum PHP604.99, limit PHP65,000 — twelve FACEBK charges from 5 to 12 Nov that sum to the total exactly. Previous balance was PHP0.00, so November was this card\u2019s first use. Outstanding below is the PHP49,054.51 read on 25 Nov less that payment: charges between 13 and 25 Nov that the December statement will bill, and a floor rather than a reading, since spending may have continued after the 25th.',
+    },
+  },
+  {
+    // The 12 Nov statement, read 2 December. Guarded on the pre-statement
+    // note so an owner-edited row is left alone.
+    key: 'maya-card',
+    was: { note: 'PAID 2 Dec 2026, on its due day. Online payments only, card not yet activated — so the balance on it is all online spend. The PHP49,054.51 total was read on 25 Nov and no statement has ever been read for this card, so the payment settles what fell due, not necessarily the whole balance.' },
+    set: {
+      label: 'Maya Black (…2736)',
+      note: 'PAID 2 Dec 2026, on its due day. Statement of 12 Nov 2026: PHP20,166.31 due, minimum PHP604.99, limit PHP65,000 — twelve FACEBK charges from 5 to 12 Nov that sum to the total exactly. Previous balance was PHP0.00, so November was this card\u2019s first use. Outstanding below is the PHP49,054.51 read on 25 Nov less that payment: charges between 13 and 25 Nov that the December statement will bill, and a floor rather than a reading, since spending may have continued after the 25th.',
+      outstanding: 2888820,
+      balanceAsOf: '2026-12-02',
+      paidThrough: '2026-12',
     },
   },
   {

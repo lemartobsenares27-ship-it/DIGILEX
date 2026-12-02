@@ -22,6 +22,7 @@ import {
   adChargesBetween,
   adSpendBySource,
   accruedBetween,
+  AD_CARDS,
 } from '../../lib/jntvip/adSpend'
 import { BOTTLE_COSTS } from '../../lib/jntvip/bottleCost'
 import { fixedCostPerDay, toOperatingExpenses } from '../../lib/jntvip/operatingCosts'
@@ -92,6 +93,16 @@ export default function JntVipProfit() {
   const turned = months.length >= 2 && months[months.length - 2].profit < 0 && latest != null && latest.profit > 0
   // The first period that made money, at whatever grain is showing. Where the
   // line was crossed is the question the blended total cannot answer at all.
+  // The card or cards sitting on the fully-verified date, which is the
+  // EARLIEST read-through across all of them. Once every card has a statement
+  // the limit stops being "nobody has opened this one" and becomes "this one
+  // is read least far", and the banner has to say the right thing — otherwise
+  // it keeps claiming a card has never been read after the last one arrives.
+  const laggards = useMemo(
+    () => AD_CARDS.filter((c) => c.completeThrough === AD_COMPLETE_THROUGH).map((c) => c.label),
+    [],
+  )
+
   // The span a Meta-wide export covers, as one range.
   //
   // It matters because "unread card" and "unmeasured spend" are different
@@ -272,9 +283,20 @@ export default function JntVipProfit() {
             >
               <strong>Periods marked “partial” are not finished figures.</strong> Their revenue
               runs to the end of the period; their advertising does not come entirely from
-              statements. {UNREAD_AD_CARDS.map((c) => c.label).join(' and ')}{' '}
-              {UNREAD_AD_CARDS.length === 1 ? 'has' : 'have'} never been read, which is what holds
-              the fully-verified date at {AD_COMPLETE_THROUGH}.
+              statements.{' '}
+              {UNREAD_AD_CARDS.length > 0 ? (
+                <>
+                  {UNREAD_AD_CARDS.map((c) => c.label).join(' and ')}{' '}
+                  {UNREAD_AD_CARDS.length === 1 ? 'has' : 'have'} never been read, which is what
+                  holds the fully-verified date at {AD_COMPLETE_THROUGH}.
+                </>
+              ) : (
+                <>
+                  Every card now has a statement behind it. What holds the fully-verified date at{' '}
+                  {AD_COMPLETE_THROUGH} is simply the card read least far —{' '}
+                  {laggards.join(' and ')} — not a card nobody has opened.
+                </>
+              )}
               {accrualCover && (
                 <>
                   {' '}Two things follow from that, and they are not the same thing. Across{' '}
