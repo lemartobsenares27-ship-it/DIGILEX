@@ -210,6 +210,36 @@ export const SEED_STATEMENTS: SeedSoa[] = [
   // would treat it as evidence. Both are filled in when the UnionBank line is
   // seen.
   { soaNumber: 'SOA202611271130MNL-V11913', periodFrom: '2026-11-27', periodTo: '2026-11-30', cod: 6032000, commission: 165882, vat: 19906, shipping: 585300, rtsFee: 115550, adjustments: 0, net: 5145362, received: 5145362, receivedOn: '2026-12-02', ref: null },
+  // 1 DECEMBER. NET IS NEGATIVE: -PHP8,285.92. The owner saw it and was
+  // worried. It is not a loss, and this statement is the clearest example in
+  // the whole dataset of why dispatch and delivery must never be mixed.
+  //
+  // Shipping is billed the day a parcel LEAVES. COD arrives the day it is
+  // DELIVERED, several days later. This statement caught one of each, at
+  // opposite extremes, on the same day:
+  //
+  //   SHIPPING PHP14,902.00 — four times a normal day. A fortnight of
+  //   dispatches ran 31-70 parcels at an average of PHP3,770 a day, so at the
+  //   recent PHP74.87 a parcel this is about 199 parcels out of the door in
+  //   one go. That is the 123 failed pickups finally collected, on top of a
+  //   normal day's orders.
+  //
+  //   COD PHP7,335.00 — a seventh of a normal day. Deliveries ran about 44 a
+  //   day at ~PHP20,000 through late November, then fell away: 37 on the
+  //   29th, 17 on the 30th, almost nothing on the 1st. Nothing was dispatched
+  //   on 29 or 30 November, so by 1 December the delivery pipeline was empty.
+  //   There was nothing left in transit to arrive.
+  //
+  // So the business paid to ship 199 parcels and collected from the handful
+  // that happened to land. The COD for those 199 follows over the next few
+  // days: at the measured PHP466 average and 13.1% return rate, roughly
+  // PHP78,100 net against the PHP14,902 of freight already charged here.
+  //
+  // A NEGATIVE NET IS A DEBT, NOT A DEDUCTION. J&T carries it against the
+  // next statement rather than invoicing for it, which is what the
+  // COD-NEGATIVE PREVIOUS SOA line exists for. `received` stays null because
+  // nothing is receivable — this one is owed, like SOA202609240924 before it.
+  { soaNumber: 'SOA202612011201MNL-V11913', periodFrom: '2026-12-01', periodTo: '2026-12-01', cod: 733500, commission: 20171, vat: 2421, shipping: 1490200, rtsFee: 49300, adjustments: 0, net: -828592, received: null, receivedOn: null, ref: null },
 ]
 
 export interface SoaSeedResult {

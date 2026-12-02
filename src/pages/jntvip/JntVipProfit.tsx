@@ -195,6 +195,15 @@ export default function JntVipProfit() {
                       <span className="ml-1.5 text-xs font-normal" style={{ color: 'var(--text-muted)' }}>
                         {m.days}d
                       </span>
+                      {m.dispatchSkewed && (
+                        <span
+                          className="ml-1.5 text-xs font-semibold"
+                          style={{ color: 'var(--status-warning-ink)' }}
+                          title={`Freight in this period is ${m.dispatchSkew.toFixed(1)}x its usual share of COD. Parcels were shipped here whose money arrives later, so the margin is a timing difference, not a result.`}
+                        >
+                          still landing
+                        </span>
+                      )}
                     </td>
                     <td className="py-2 pr-4 text-right tabular" style={{ color: 'var(--text-primary)' }}>{peso(m.revenue)}</td>
                     <td className="py-2 pr-4 text-right tabular" style={{ color: 'var(--text-secondary)' }}>{peso(-m.courier)}</td>
@@ -209,14 +218,17 @@ export default function JntVipProfit() {
                       )}
                     </td>
                     <td className="py-2 pr-4 text-right tabular" style={{ color: 'var(--text-secondary)' }}>{peso(-m.operating)}</td>
-                    <td className="py-2 pr-4 text-right tabular font-semibold" style={{ color: m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
+                    <td
+                      className="py-2 pr-4 text-right tabular font-semibold"
+                      style={{ color: m.dispatchSkewed ? 'var(--text-muted)' : m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}
+                    >
                       {peso(m.profit)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular" style={{ color: m.adsIncomplete ? 'var(--text-muted)' : m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
-                      {m.adsIncomplete ? `≤ ${formatPercent(m.margin)}` : formatPercent(m.margin)}
+                    <td className="py-2 pr-4 text-right tabular" style={{ color: m.dispatchSkewed || m.adsIncomplete ? 'var(--text-muted)' : m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
+                      {m.dispatchSkewed ? '—' : m.adsIncomplete ? `≤ ${formatPercent(m.margin)}` : formatPercent(m.margin)}
                     </td>
                     <td className="py-2 text-right tabular font-medium" style={{ color: m.roas >= 1.9 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
-                      {m.roas > 0 ? `${m.adsIncomplete ? '≤ ' : ''}${m.roas.toFixed(2)}x` : '—'}
+                      {m.dispatchSkewed ? '—' : m.roas > 0 ? `${m.adsIncomplete ? '≤ ' : ''}${m.roas.toFixed(2)}x` : '—'}
                     </td>
                   </tr>
                 ))}
@@ -231,6 +243,25 @@ export default function JntVipProfit() {
               ads were costing more than customers were paying. {latest.label} made{' '}
               {peso(latest.profit)} at {latest.roas.toFixed(2)}x. The blended total below still shows
               the loss, because it averages the two.
+            </p>
+          )}
+
+          {periods.some((x) => x.dispatchSkewed) && (
+            <p
+              className="mt-3 rounded-lg p-3 text-sm"
+              style={{ background: 'color-mix(in srgb, var(--status-warning) 14%, transparent)', color: 'var(--text-primary)' }}
+            >
+              <strong>A period marked “still landing” has no margin yet, and the dash is deliberate.</strong>{' '}
+              Freight is billed the day a parcel leaves; its money arrives when the parcel is
+              delivered, a median of two days later and up to six. Over a full month the two line
+              up. In{' '}
+              {periods.filter((x) => x.dispatchSkewed).map((x) => x.label).join(' and ')}{' '}
+              they do not: freight runs{' '}
+              {periods.filter((x) => x.dispatchSkewed).map((x) => `${x.dispatchSkew.toFixed(1)}x`).join(' and ')}{' '}
+              its usual share of collections, because parcels were shipped whose COD has not come
+              back yet. The loss shown is a calendar artefact, not a result, so the margin and ROAS
+              are withheld rather than printed as something to act on. They fill in as the money
+              lands.
             </p>
           )}
 

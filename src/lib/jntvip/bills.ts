@@ -118,9 +118,8 @@ export const SEED_BILLS: Omit<JntVipBillRow, 'id' | 'updatedAt'>[] = [
     account: 'Maya',
     scope: 'BUSINESS',
     autoDebit: false,
-    note: 'Online payments only, card not yet activated — so the balance on it is all online spend.',
-    // The app says the next payment is due 2 December, so November is settled.
-    paidThrough: '2026-11',
+    note: 'PAID 2 Dec 2026, on its due day. Online payments only, card not yet activated — so the balance on it is all online spend. The PHP49,054.51 total was read on 25 Nov and no statement has ever been read for this card, so the payment settles what fell due, not necessarily the whole balance.',
+    paidThrough: '2026-12',
     active: true,
     outstanding: 4905451,
     creditLimit: 6500000,
@@ -239,14 +238,12 @@ export const SEED_BILLS: Omit<JntVipBillRow, 'id' | 'updatedAt'>[] = [
     account: 'RCBC',
     scope: 'BUSINESS',
     autoDebit: false,
-    note: 'PAID 2 Dec 2026 from MariBank, a day before the 3 Dec due date. Statement 8 Nov 2026 was PHP52,565.51, minimum PHP1,577.00; the amount actually paid was not stated, so the balance shown is still the 8 Nov statement figure and the live balance is unread. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.',
-    outstanding: 5256551,
+    note: 'PAID IN FULL 2 Dec 2026 from MariBank, a day early — this card is always paid in full, never the minimum. The PHP52,565.51 statement of 8 Nov is cleared, so 0 here means the statemented balance is settled; a charge posted after 8 Nov would not be in that figure, though RCBC has had no recorded charge since 5 Nov. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.',
+    // Cleared. See the note: the statemented balance is settled, which is
+    // not the same as a reading of the live card.
+    outstanding: 0,
     creditLimit: 10000000,
-    // balanceAsOf stays 8 November because that is the last day anyone READ
-    // this card. The 2 December payment settles the statement; it does not
-    // tell us the live balance, and RCBC has charges after 7 Nov that no
-    // statement has covered yet.
-    balanceAsOf: '2026-11-08',
+    balanceAsOf: '2026-12-02',
     paidThrough: '2026-12',
     active: true,
   },
@@ -295,11 +292,11 @@ const CORRECTIONS: BillCorrection[] = [
       label: 'RCBC Airmiles Visa Signature (…7035)',
       dueDay: 3,
       amount: 5256551,
-      outstanding: 5256551,
+      outstanding: 0,
       creditLimit: 10000000,
-      balanceAsOf: '2026-11-08',
+      balanceAsOf: '2026-12-02',
       paidThrough: '2026-12',
-      note: 'PAID 2 Dec 2026 from MariBank, a day before the 3 Dec due date. Statement 8 Nov 2026 was PHP52,565.51, minimum PHP1,577.00; the amount actually paid was not stated, so the balance shown is still the 8 Nov statement figure and the live balance is unread. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.',
+      note: 'PAID IN FULL 2 Dec 2026 from MariBank, a day early — this card is always paid in full, never the minimum. The PHP52,565.51 statement of 8 Nov is cleared, so 0 here means the statemented balance is settled; a charge posted after 8 Nov would not be in that figure, though RCBC has had no recorded charge since 5 Nov. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.',
     },
   },
   {
@@ -308,14 +305,34 @@ const CORRECTIONS: BillCorrection[] = [
     // since rewritten is left alone.
     key: 'rcbc-card-ads',
     was: { note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Previously recorded as "…6033-8003" due the 30th — confirm whether that was wrong or is a separate card.' },
-    set: { note: 'PAID 2 Dec 2026 from MariBank, a day before the 3 Dec due date. Statement 8 Nov 2026 was PHP52,565.51, minimum PHP1,577.00; the amount actually paid was not stated, so the balance shown is still the 8 Nov statement figure and the live balance is unread. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.' },
+    set: { note: 'PAID IN FULL 2 Dec 2026 from MariBank, a day early — this card is always paid in full, never the minimum. The PHP52,565.51 statement of 8 Nov is cleared, so 0 here means the statemented balance is settled; a charge posted after 8 Nov would not be in that figure, though RCBC has had no recorded charge since 5 Nov. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.' },
   },
   {
     // Settles the card for December on a browser that already holds the
     // pre-payment note.
     key: 'rcbc-card-ads',
     was: { note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic, so the balance and history carry straight over. Not a second card.' },
-    set: { note: 'PAID 2 Dec 2026 from MariBank, a day before the 3 Dec due date. Statement 8 Nov 2026 was PHP52,565.51, minimum PHP1,577.00; the amount actually paid was not stated, so the balance shown is still the 8 Nov statement figure and the live balance is unread. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.', paidThrough: '2026-12' },
+    set: { note: 'PAID IN FULL 2 Dec 2026 from MariBank, a day early — this card is always paid in full, never the minimum. The PHP52,565.51 statement of 8 Nov is cleared, so 0 here means the statemented balance is settled; a charge posted after 8 Nov would not be in that figure, though RCBC has had no recorded charge since 5 Nov. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.', paidThrough: '2026-12' },
+  },
+  {
+    // RCBC paid IN FULL, confirmed 2 Dec. Catches a browser holding the
+    // earlier "amount not stated" note.
+    key: 'rcbc-card-ads',
+    was: { note: 'PAID 2 Dec 2026 from MariBank, a day before the 3 Dec due date. Statement 8 Nov 2026 was PHP52,565.51, minimum PHP1,577.00; the amount actually paid was not stated, so the balance shown is still the 8 Nov statement figure and the live balance is unread. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.' },
+    set: { note: 'PAID IN FULL 2 Dec 2026 from MariBank, a day early — this card is always paid in full, never the minimum. The PHP52,565.51 statement of 8 Nov is cleared, so 0 here means the statemented balance is settled; a charge posted after 8 Nov would not be in that figure, though RCBC has had no recorded charge since 5 Nov. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.', outstanding: 0, balanceAsOf: '2026-12-02', paidThrough: '2026-12' },
+  },
+  {
+    // Maya Black settled for December, confirmed on the 2nd, its due day.
+    // outstanding and balanceAsOf are deliberately NOT touched: PHP49,054.51
+    // was read on 25 Nov and no statement has ever been read for this card,
+    // so what was paid is the PHP20,166.31 that fell due, which is not
+    // necessarily the whole balance.
+    key: 'maya-card',
+    was: { paidThrough: '2026-11' },
+    set: {
+      paidThrough: '2026-12',
+      note: 'PAID 2 Dec 2026, on its due day. Online payments only, card not yet activated — so the balance on it is all online spend. The PHP49,054.51 total was read on 25 Nov and no statement has ever been read for this card, so the payment settles what fell due, not necessarily the whole balance.',
+    },
   },
   {
     key: 'maya-card',

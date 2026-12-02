@@ -371,6 +371,17 @@ export function atPrice(u: UnitEconomics, newPrice: number, oldPrice: number) {
  * page uses, so a statement spanning a month boundary lands in one month only
  * and no revenue is counted twice.
  */
+/**
+ * Freight as a share of COD when dispatch and delivery are in step.
+ *
+ * Measured over the whole run to 30 November 2026: PHP279,095 of shipping
+ * against PHP1,412,146 collected. A period near this is reporting a result; a
+ * period far above it is reporting a timing difference. Deliberately a
+ * constant rather than a rolling figure, so one distorted period cannot move
+ * the baseline it is being judged against.
+ */
+export const NORMAL_SHIPPING_SHARE = 0.1976
+
 export interface ProfitPeriod {
   key: string
   label: string
@@ -397,6 +408,33 @@ export interface ProfitPeriod {
    * simply had not arrived.
    */
   adsIncomplete: boolean
+  /**
+   * Freight billed in this period, which is what makes the skew measurable.
+   */
+  shipping: number
+  /**
+   * How far this period's freight-to-COD ratio sits above the normal one.
+   *
+   * 1.0 is a period that shipped and collected in its usual proportion. Above
+   * about 2 the period is not reporting a result, it is reporting a timing
+   * difference, and its margin is meaningless.
+   */
+  dispatchSkew: number
+  /**
+   * True where the skew is large enough that the margin must not be read.
+   *
+   * THE 1 DECEMBER STATEMENT IS WHY THIS EXISTS. It billed PHP14,902 of
+   * freight — four times a normal day, about 199 parcels, the backlog of
+   * failed pickups finally collected — against PHP7,335 of COD, because
+   * nothing had been dispatched on 29 or 30 November so the delivery pipeline
+   * was empty. It reads as a 201% loss on one day. It is not a loss at all:
+   * the COD for those 199 parcels arrives over the following week, roughly
+   * PHP78,000 of it.
+   *
+   * A number like that, shown without a warning beside it, is exactly how
+   * someone shuts a working business.
+   */
+  dispatchSkewed: boolean
 }
 
 /** How finely the statements are grouped before the same sum is run over them. */
@@ -488,9 +526,22 @@ export function profitByPeriod(
       const operating = chargeOperatingExpenses(days, packed, expenses, { from, to }).reduce((t, e) => t + e.amount, 0)
       const profit = revenue - courier - cogs - adSpend - operating
 
+      // Freight is billed on DISPATCH and COD arrives on DELIVERY, a median
+      // of two days later and up to six. Over a long period the two line up;
+      // over a short one at the leading edge they do not, and the gap is not
+      // a result, it is a calendar artefact. Measuring the period's own
+      // freight-to-COD ratio against the business's normal one puts a number
+      // on exactly how much of the margin is artefact.
+      const shipping = sum((s) => val(s.statedShipping, s.computedShipping))
+      const share = revenue > 0 ? shipping / revenue : 0
+      const dispatchSkew = NORMAL_SHIPPING_SHARE > 0 ? share / NORMAL_SHIPPING_SHARE : 0
+
       return {
         key,
         adsIncomplete: to > AD_COMPLETE_THROUGH,
+        shipping,
+        dispatchSkew,
+        dispatchSkewed: dispatchSkew >= 2,
         label:
           grain === 'month'
             ? new Date(key + '-01T00:00:00Z').toLocaleString('en-PH', {
