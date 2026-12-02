@@ -198,9 +198,18 @@ export const SEED_STATEMENTS: SeedSoa[] = [
   // one its POD timestamp falls in, and the timing nets out. There is nothing
   // here to claim.
   //
-  // received is null: the statement was issued this morning and the credit
-  // normally lands the next day. On the recent pattern it arrives 1-2 Dec.
-  { soaNumber: 'SOA202611271130MNL-V11913', periodFrom: '2026-11-27', periodTo: '2026-11-30', cod: 6032000, commission: 165882, vat: 19906, shipping: 585300, rtsFee: 115550, adjustments: 0, net: 5145362, received: null, receivedOn: null, ref: null },
+  // PAID. The owner confirmed on 2 December that the credit reached
+  // UnionBank, which closes November: every one of the 65 statements has now
+  // been settled and nothing is outstanding with J&T.
+  //
+  // receivedOn is the day it was CONFIRMED, not a date read off the bank.
+  // The statement was issued on 1 December and credits have been landing the
+  // next day, so 1 or 2 December are both plausible and neither is proven.
+  // `ref` stays null rather than carrying an invented UB number: a reference
+  // that was never read is worse than no reference, because the next session
+  // would treat it as evidence. Both are filled in when the UnionBank line is
+  // seen.
+  { soaNumber: 'SOA202611271130MNL-V11913', periodFrom: '2026-11-27', periodTo: '2026-11-30', cod: 6032000, commission: 165882, vat: 19906, shipping: 585300, rtsFee: 115550, adjustments: 0, net: 5145362, received: 5145362, receivedOn: '2026-12-02', ref: null },
 ]
 
 export interface SoaSeedResult {
