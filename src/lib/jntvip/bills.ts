@@ -239,11 +239,15 @@ export const SEED_BILLS: Omit<JntVipBillRow, 'id' | 'updatedAt'>[] = [
     account: 'RCBC',
     scope: 'BUSINESS',
     autoDebit: false,
-    note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic, so the balance and history carry straight over. Not a second card.',
+    note: 'PAID 2 Dec 2026 from MariBank, a day before the 3 Dec due date. Statement 8 Nov 2026 was PHP52,565.51, minimum PHP1,577.00; the amount actually paid was not stated, so the balance shown is still the 8 Nov statement figure and the live balance is unread. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.',
     outstanding: 5256551,
     creditLimit: 10000000,
+    // balanceAsOf stays 8 November because that is the last day anyone READ
+    // this card. The 2 December payment settles the statement; it does not
+    // tell us the live balance, and RCBC has charges after 7 Nov that no
+    // statement has covered yet.
     balanceAsOf: '2026-11-08',
-    paidThrough: '2026-11',
+    paidThrough: '2026-12',
     active: true,
   },
 ]
@@ -294,8 +298,8 @@ const CORRECTIONS: BillCorrection[] = [
       outstanding: 5256551,
       creditLimit: 10000000,
       balanceAsOf: '2026-11-08',
-      paidThrough: '2026-11',
-      note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic, so the balance and history carry straight over. Not a second card.',
+      paidThrough: '2026-12',
+      note: 'PAID 2 Dec 2026 from MariBank, a day before the 3 Dec due date. Statement 8 Nov 2026 was PHP52,565.51, minimum PHP1,577.00; the amount actually paid was not stated, so the balance shown is still the 8 Nov statement figure and the live balance is unread. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.',
     },
   },
   {
@@ -304,7 +308,14 @@ const CORRECTIONS: BillCorrection[] = [
     // since rewritten is left alone.
     key: 'rcbc-card-ads',
     was: { note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Previously recorded as "…6033-8003" due the 30th — confirm whether that was wrong or is a separate card.' },
-    set: { note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic, so the balance and history carry straight over. Not a second card.' },
+    set: { note: 'PAID 2 Dec 2026 from MariBank, a day before the 3 Dec due date. Statement 8 Nov 2026 was PHP52,565.51, minimum PHP1,577.00; the amount actually paid was not stated, so the balance shown is still the 8 Nov statement figure and the live balance is unread. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.' },
+  },
+  {
+    // Settles the card for December on a browser that already holds the
+    // pre-payment note.
+    key: 'rcbc-card-ads',
+    was: { note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic, so the balance and history carry straight over. Not a second card.' },
+    set: { note: 'PAID 2 Dec 2026 from MariBank, a day before the 3 Dec due date. Statement 8 Nov 2026 was PHP52,565.51, minimum PHP1,577.00; the amount actually paid was not stated, so the balance shown is still the 8 Nov statement figure and the live balance is unread. Every charge on the card is Facebook. Replaces "…6033-8003", which was LOST — same RCBC account, new plastic. Not a second card.', paidThrough: '2026-12' },
   },
   {
     key: 'maya-card',
