@@ -103,6 +103,21 @@ export const AD_CARDS: AdCard[] = [
   // PHP89,898.72 posted, PHP890.09 of foreign-transaction fee on this card
   // alone in a fortnight. Ads Manager never shows it, so any figure taken
   // from Meta understates what advertising actually costs.
+  // THE 1% IS PERMANENT. The owner called Metrobank on 2 December 2026 and
+  // was told it cannot be removed, reduced or waived — there is no product
+  // switch and no exception at volume. So it stops being something to dispute
+  // and becomes a price on one card, which is a routing decision.
+  //
+  // It is a REAL cost and a SMALL one, and both halves of that matter.
+  // PHP890.09 in a fortnight, about PHP23,200 a year at the current share of
+  // spend. Against a week in which PHP40,653 of extra advertising bought
+  // PHP36, or PHP51,043 of orders sitting unshipped on failed pickups, it is
+  // the smallest lever on the board. Chasing it at the cost of ad capacity
+  // would be the expensive mistake: a single day with no card to spend on
+  // costs more in lost contribution than a fortnight of this fee.
+  //
+  // So: spend the fee-free cards first and let Metrobank take the overflow.
+  // Never let the fee decide whether the ads run.
   { id: 'METROBANK', label: 'Metrobank card (…7297)', where: 'the Metrobank app', completeThrough: '2026-11-29' },
   // PNB is READ. Its recent-transactions list ends with "Nothing Follows" on
   // four FACEBK charges totalling PHP44,006.14 — exactly the card's
