@@ -205,17 +205,35 @@ export const SEED_BILLS: Omit<JntVipBillRow, 'id' | 'updatedAt'>[] = [
     paidThrough: '',
     active: true,
   },
+  // THE AD CARD, now read from its own statement instead of guessed at.
+  //
+  // RCBC Airmiles Visa Signature 4279-3412-0105-7035, statement dated
+  // 8 Nov 2026: PHP52,565.51 due 3 December, minimum PHP1,577.00, limit
+  // PHP100,000. Every line on it is a Facebook charge, so the whole balance
+  // is advertising and all of it is already inside the ad figure — this row
+  // is a payment reminder, not a second expense.
+  //
+  // THE CARD NUMBER DOES NOT MATCH WHAT WAS HERE BEFORE. This row used to
+  // read "…6033-8003" with a guessed due day of the 30th, taken from an
+  // earlier screenshot. The statement says 4279-3412-0105-7035 and the 3rd.
+  // The old number is kept in the note rather than deleted: either it was
+  // wrong, or there is a third RCBC card nobody has mentioned, and only the
+  // owner can say which. Charging a card that may not exist is a smaller
+  // error than quietly losing one that does.
   {
     key: 'rcbc-card-ads',
-    label: 'RCBC Credit Card #2 (…6033-8003)',
-    dueDay: 30,
-    amount: 0,
+    label: 'RCBC Airmiles Visa Signature (…7035)',
+    dueDay: 3,
+    amount: 5256551,
     category: 'Credit card — Facebook Ads',
     account: 'RCBC',
     scope: 'BUSINESS',
     autoDebit: false,
-    note: 'Dedicated ad-spend card. Confirm this is the 30th-due card, not the 25th.',
-    paidThrough: '',
+    note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Previously recorded as "…6033-8003" due the 30th — confirm whether that was wrong or is a separate card.',
+    outstanding: 5256551,
+    creditLimit: 10000000,
+    balanceAsOf: '2026-11-08',
+    paidThrough: '2026-11',
     active: true,
   },
 ]
@@ -253,6 +271,22 @@ const CORRECTIONS: BillCorrection[] = [
     key: 'metrobank-card',
     was: { category: 'Credit card' },
     set: { category: 'Credit card — Facebook Ads' },
+  },
+  {
+    // The ad card's real terms, from its 8 Nov 2026 statement. Guarded on the
+    // guessed values so an owner who already corrected them keeps their figures.
+    key: 'rcbc-card-ads',
+    was: { dueDay: 30, amount: 0, label: 'RCBC Credit Card #2 (…6033-8003)' },
+    set: {
+      label: 'RCBC Airmiles Visa Signature (…7035)',
+      dueDay: 3,
+      amount: 5256551,
+      outstanding: 5256551,
+      creditLimit: 10000000,
+      balanceAsOf: '2026-11-08',
+      paidThrough: '2026-11',
+      note: 'Statement 8 Nov 2026: PHP52,565.51 due 3 Dec, minimum PHP1,577.00. Every charge on it is Facebook. Previously recorded as "…6033-8003" due the 30th — confirm whether that was wrong or is a separate card.',
+    },
   },
   {
     key: 'maya-card',
