@@ -239,7 +239,59 @@ export const SEED_STATEMENTS: SeedSoa[] = [
   // next statement rather than invoicing for it, which is what the
   // COD-NEGATIVE PREVIOUS SOA line exists for. `received` stays null because
   // nothing is receivable — this one is owed, like SOA202609240924 before it.
-  { soaNumber: 'SOA202612011201MNL-V11913', periodFrom: '2026-12-01', periodTo: '2026-12-01', cod: 733500, commission: 20171, vat: 2421, shipping: 1490200, rtsFee: 49300, adjustments: 0, net: -828592, received: null, receivedOn: null, ref: null },
+  // SETTLED, and settled the way this file predicted. The minus PHP8,285.92
+  // was carried into the 2 December statement as COD-NEGATIVE PREVIOUS SOA
+  // and deducted from that remittance, rather than invoiced. `received`
+  // records the negative so the row reads PAID rather than outstanding: the
+  // debt is gone, it just left as a deduction instead of a payment.
+  { soaNumber: 'SOA202612011201MNL-V11913', periodFrom: '2026-12-01', periodTo: '2026-12-01', cod: 733500, commission: 20171, vat: 2421, shipping: 1490200, rtsFee: 49300, adjustments: 0, net: -828592, received: -828592, receivedOn: '2026-12-02', ref: 'Deducted on SOA202612021202' },
+  // 2 DECEMBER, and the statement that closes the 1 December scare.
+  //
+  // COD PHP37,061.00 against the PHP35,220 this file forecast for the day
+  // BEFORE the statement existed — within 5%. The forecast was built from the
+  // 1 December dispatch of ~199 parcels and the measured delivery-lag curve
+  // (44% land on day one), so the money came back on exactly the schedule the
+  // parcels predicted. The 1 December negative was a timing artefact and
+  // nothing else.
+  //
+  // THE CARRY-FORWARD IS HERE, AND IT IS THE PROOF. COD-NEGATIVE PREVIOUS SOA
+  // reads minus PHP8,285.92: J&T took the 1 December shortfall out of this
+  // remittance instead of billing for it. PHP37,061.00 less commission, VAT,
+  // shipping and RTS is PHP31,884.47; less the carry it is PHP23,598.55,
+  // which is the stated net to the centavo. Recorded in `adjustments` so the
+  // deduction is visible, and because `adjustments` sits outside the profit
+  // calculation it cannot double-count against the 1 December row.
+  //
+  // Shipping PHP3,881 is about 52 parcels — one ordinary day. The 199 parcels
+  // billed on 1 December are NOT charged again here, which was the one thing
+  // on this statement that would have been worth a claim.
+  { soaNumber: 'SOA202612021202MNL-V11913', periodFrom: '2026-12-02', periodTo: '2026-12-02', cod: 3706100, commission: 101922, vat: 12231, shipping: 388100, rtsFee: 15400, adjustments: -828592, net: 2359855, received: null, receivedOn: null, ref: null },
+  // 3 DECEMBER. Internally exact: 2.7501% commission, 12.00% VAT on it, and
+  // every subtotal ties — COD payable PHP18,185.08, deduction PHP3,917.00,
+  // net PHP14,268.08.
+  //
+  // IT ALSO BEHAVES THE WAY THE 1 DECEMBER STATEMENT PREDICTED IT WOULD. That
+  // statement billed PHP14,902 of freight on roughly 199 parcels and collected
+  // almost nothing, because the pipeline was empty. The forecast written
+  // before this one arrived was that the money would come back across 2-7
+  // December and that no further shipping would be charged on those parcels.
+  // Shipping here is PHP3,777 — about 50 parcels, one ordinary day's dispatch,
+  // not a re-bill of the 199. COD of PHP18,763 sits above the PHP13,323 that
+  // the 1 December cohort alone should have produced, which is what the 2
+  // December dispatches landing on top of it looks like.
+  //
+  // WHAT CANNOT BE CHECKED, AND IT IS THE PART THAT MATTERS. Every December
+  // figure here is verified only against ITSELF. The parcel export stops on
+  // 28 November, so there is no independent source for December COD, shipping
+  // or returns — and this file's first rule is that a statement which adds up
+  // internally proves nothing, because it is the courier's own arithmetic on
+  // the courier's own figures. A fresh My Waybill export covering December is
+  // what turns this from plausible into verified.
+  //
+  // COD-NEGATIVE PREVIOUS SOA reads 0 here, correctly: the 1 December
+  // shortfall was already taken against the 2 December statement, so there is
+  // nothing left to carry.
+  { soaNumber: 'SOA202612031203MNL-V11913', periodFrom: '2026-12-03', periodTo: '2026-12-03', cod: 1876300, commission: 51600, vat: 6192, shipping: 377700, rtsFee: 14000, adjustments: 0, net: 1426808, received: null, receivedOn: null, ref: null },
 ]
 
 export interface SoaSeedResult {

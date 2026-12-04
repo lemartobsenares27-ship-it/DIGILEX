@@ -382,6 +382,16 @@ export function atPrice(u: UnitEconomics, newPrice: number, oldPrice: number) {
  */
 export const NORMAL_SHIPPING_SHARE = 0.1976
 
+/**
+ * Advertising as a share of COD when the month's ad spend is fully loaded.
+ *
+ * PHP778,644 against PHP1,419,481 to 1 December 2026. Advertising is the
+ * largest cost in this business by a wide margin and it moves within a narrow
+ * band, so a period reporting a small fraction of this is not a cheap period.
+ * It is a period whose ad statements have not arrived.
+ */
+export const NORMAL_AD_SHARE = 0.5485
+
 export interface ProfitPeriod {
   key: string
   label: string
@@ -435,6 +445,26 @@ export interface ProfitPeriod {
    * someone shuts a working business.
    */
   dispatchSkewed: boolean
+  /**
+   * Advertising as a share of COD, over the normal share. Near 1 is loaded.
+   */
+  adShare: number
+  /**
+   * True where so little ad spend is recorded that the margin is fiction.
+   *
+   * THE OPPOSITE FAILURE TO dispatchSkewed, AND THE MORE DANGEROUS ONE. On
+   * 4 December 2026 the December column read 32.8% and 28.14x ROAS, because
+   * three days of real COD had been divided by PHP2,245 of advertising —
+   * the tail of an accrual, against a business that spends about PHP9,500 a
+   * day. Nothing was wrong with the revenue. The ads simply had not been
+   * loaded yet.
+   *
+   * "Partial" was already shown and was not enough: a reader who sees 28x
+   * next to a caveat still sees 28x, and the obvious response to a 28x month
+   * is to spend more. A figure that would prompt exactly the wrong action is
+   * worse than no figure, so the margin and ROAS are withheld outright.
+   */
+  adsMissing: boolean
 }
 
 /** How finely the statements are grouped before the same sum is run over them. */
@@ -536,12 +566,19 @@ export function profitByPeriod(
       const share = revenue > 0 ? shipping / revenue : 0
       const dispatchSkew = NORMAL_SHIPPING_SHARE > 0 ? share / NORMAL_SHIPPING_SHARE : 0
 
+      // Half the normal share is the line. Advertising has never run below
+      // about 45% of COD in a fully loaded month, so a period under ~27% is
+      // not a cheap period, it is an unloaded one.
+      const adShare = revenue > 0 && NORMAL_AD_SHARE > 0 ? adSpend / revenue / NORMAL_AD_SHARE : 1
+
       return {
         key,
         adsIncomplete: to > AD_COMPLETE_THROUGH,
         shipping,
         dispatchSkew,
         dispatchSkewed: dispatchSkew >= 2,
+        adShare,
+        adsMissing: revenue > 0 && adShare < 0.5,
         label:
           grain === 'month'
             ? new Date(key + '-01T00:00:00Z').toLocaleString('en-PH', {

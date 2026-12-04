@@ -206,13 +206,17 @@ export default function JntVipProfit() {
                       <span className="ml-1.5 text-xs font-normal" style={{ color: 'var(--text-muted)' }}>
                         {m.days}d
                       </span>
-                      {m.dispatchSkewed && (
+                      {(m.dispatchSkewed || m.adsMissing) && (
                         <span
                           className="ml-1.5 text-xs font-semibold"
                           style={{ color: 'var(--status-warning-ink)' }}
-                          title={`Freight in this period is ${m.dispatchSkew.toFixed(1)}x its usual share of COD. Parcels were shipped here whose money arrives later, so the margin is a timing difference, not a result.`}
+                          title={
+                            m.adsMissing
+                              ? `Only ${(m.adShare * 100).toFixed(0)}% of the usual advertising is recorded for this period, so the margin and ROAS beside it would be fiction.`
+                              : `Freight in this period is ${m.dispatchSkew.toFixed(1)}x its usual share of COD. Parcels were shipped here whose money arrives later, so the margin is a timing difference, not a result.`
+                          }
                         >
-                          still landing
+                          {m.adsMissing ? 'ads not in' : 'still landing'}
                         </span>
                       )}
                     </td>
@@ -231,15 +235,15 @@ export default function JntVipProfit() {
                     <td className="py-2 pr-4 text-right tabular" style={{ color: 'var(--text-secondary)' }}>{peso(-m.operating)}</td>
                     <td
                       className="py-2 pr-4 text-right tabular font-semibold"
-                      style={{ color: m.dispatchSkewed ? 'var(--text-muted)' : m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}
+                      style={{ color: m.dispatchSkewed || m.adsMissing ? 'var(--text-muted)' : m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}
                     >
                       {peso(m.profit)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular" style={{ color: m.dispatchSkewed || m.adsIncomplete ? 'var(--text-muted)' : m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
-                      {m.dispatchSkewed ? '—' : m.adsIncomplete ? `≤ ${formatPercent(m.margin)}` : formatPercent(m.margin)}
+                    <td className="py-2 pr-4 text-right tabular" style={{ color: m.dispatchSkewed || m.adsMissing || m.adsIncomplete ? 'var(--text-muted)' : m.profit > 0 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
+                      {m.dispatchSkewed || m.adsMissing ? '—' : m.adsIncomplete ? `≤ ${formatPercent(m.margin)}` : formatPercent(m.margin)}
                     </td>
                     <td className="py-2 text-right tabular font-medium" style={{ color: m.roas >= 1.9 ? 'var(--status-good-ink)' : 'var(--status-critical)' }}>
-                      {m.dispatchSkewed ? '—' : m.roas > 0 ? `${m.adsIncomplete ? '≤ ' : ''}${m.roas.toFixed(2)}x` : '—'}
+                      {m.dispatchSkewed || m.adsMissing ? '—' : m.roas > 0 ? `${m.adsIncomplete ? '≤ ' : ''}${m.roas.toFixed(2)}x` : '—'}
                     </td>
                   </tr>
                 ))}
@@ -254,6 +258,22 @@ export default function JntVipProfit() {
               ads were costing more than customers were paying. {latest.label} made{' '}
               {peso(latest.profit)} at {latest.roas.toFixed(2)}x. The blended total below still shows
               the loss, because it averages the two.
+            </p>
+          )}
+
+          {periods.some((x) => x.adsMissing) && (
+            <p
+              className="mt-3 rounded-lg p-3 text-sm"
+              style={{ background: 'color-mix(in srgb, var(--status-critical) 12%, transparent)', color: 'var(--text-primary)' }}
+            >
+              <strong>A period marked “ads not in” shows no margin because the margin would be fiction.</strong>{' '}
+              {periods.filter((x) => x.adsMissing).map((x) => x.label).join(' and ')} {periods.filter((x) => x.adsMissing).length === 1 ? 'has' : 'have'} only{' '}
+              {periods.filter((x) => x.adsMissing).map((x) => `${(x.adShare * 100).toFixed(0)}%`).join(' and ')}{' '}
+              of the advertising a period that size normally carries. Advertising is 55% of every peso
+              this business takes, so real COD divided by ad spend nobody has loaded yet produces a
+              spectacular margin and a ROAS in the tens. That figure would tell you to spend more,
+              which is the opposite of what it means. Load the card statements and it becomes a
+              number again.
             </p>
           )}
 
