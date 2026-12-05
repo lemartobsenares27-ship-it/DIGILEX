@@ -184,7 +184,7 @@ export const SEED_BILLS: Omit<JntVipBillRow, 'id' | 'updatedAt'>[] = [
     account: 'Metrobank',
     scope: 'BUSINESS',
     autoDebit: false,
-    note: 'Every charge on this card is Facebook. Due day still not known — set it. 63.86% used at 1 Dec, PHP54,206.28 of headroom left. Metrobank adds 1% to every Meta charge as a foreign-transaction fee.',
+    note: 'Statement 4 Dec 2026: PHP127,937.55 due 28 DECEMBER, minimum PHP4,477.81. Every charge on it is Facebook. 85.3% of the PHP150,000 limit used, PHP22,062.45 of headroom — about 3 days at the PHP7,608 a day it has been running since 29 Nov. LAST PAYMENT reads PHP0.00 with no date, which fits a card in its first billing cycle. Metrobank adds 1% to every Meta charge and confirmed on 2 Dec that it cannot be removed.',
     paidThrough: '',
     active: true,
     outstanding: 8989872,
@@ -345,6 +345,20 @@ const CORRECTIONS: BillCorrection[] = [
       outstanding: 2888820,
       balanceAsOf: '2026-12-02',
       paidThrough: '2026-12',
+    },
+  },
+  {
+    // The 4 December statement. The due day was never known until now — it is
+    // the 28th — and the balance has grown from PHP89,898.72 to
+    // PHP127,937.55, 85.3% of the limit, with no payment yet recorded.
+    key: 'metrobank-card',
+    was: { dueDay: 0 },
+    set: {
+      dueDay: 28,
+      amount: 12793755,
+      outstanding: 12793755,
+      balanceAsOf: '2026-12-04',
+      note: 'Statement 4 Dec 2026: PHP127,937.55 due 28 DECEMBER, minimum PHP4,477.81. Every charge on it is Facebook. 85.3% of the PHP150,000 limit used, PHP22,062.45 of headroom — about 3 days at the PHP7,608 a day it has been running since 29 Nov. LAST PAYMENT reads PHP0.00 with no date, which fits a card in its first billing cycle. Metrobank adds 1% to every Meta charge and confirmed on 2 Dec that it cannot be removed.',
     },
   },
   {
