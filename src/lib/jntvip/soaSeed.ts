@@ -292,6 +292,25 @@ export const SEED_STATEMENTS: SeedSoa[] = [
   // shortfall was already taken against the 2 December statement, so there is
   // nothing left to carry.
   { soaNumber: 'SOA202612031203MNL-V11913', periodFrom: '2026-12-03', periodTo: '2026-12-03', cod: 1876300, commission: 51600, vat: 6192, shipping: 377700, rtsFee: 14000, adjustments: 0, net: 1426808, received: null, receivedOn: null, ref: null },
+  // 4-6 DECEMBER. Exact on every line: 2.7500% commission, 12.000% VAT,
+  // COD payable PHP74,218.45, deduction PHP13,502.00, net PHP60,716.45.
+  //
+  // IT ALSO CLOSES THE 1 DECEMBER STORY FOR GOOD. Shipping across 2-6
+  // December now totals PHP20,306 over five days, about 54 parcels a day —
+  // ordinary. The PHP14,902 of freight billed on 1 December for roughly 199
+  // parcels has never been charged again, which was the only thing on this
+  // run of statements that would have been worth a claim.
+  //
+  // COD of PHP25,526 a day sits at the TOP of the late-November range of
+  // PHP13,800-23,600, which is what the backlog clearing looks like: the
+  // failed-pickup parcels that went out on 1 December are being delivered
+  // and paid for alongside the normal daily flow.
+  //
+  // STILL VERIFIED ONLY AGAINST ITSELF. The parcel export stops on
+  // 28 November, so December COD, shipping and returns have no independent
+  // source. The arithmetic is right and the shape is right; that is not the
+  // same as proven.
+  { soaNumber: 'SOA202612041206MNL-V11913', periodFrom: '2026-12-04', periodTo: '2026-12-06', cod: 7657700, commission: 210585, vat: 25270, shipping: 1264800, rtsFee: 85400, adjustments: 0, net: 6071645, received: null, receivedOn: null, ref: null },
 ]
 
 export interface SoaSeedResult {
