@@ -118,7 +118,7 @@ export const AD_CARDS: AdCard[] = [
   //
   // So: spend the fee-free cards first and let Metrobank take the overflow.
   // Never let the fee decide whether the ads run.
-  { id: 'METROBANK', label: 'Metrobank card (…7297)', where: 'the Metrobank app', completeThrough: '2026-11-29' },
+  { id: 'METROBANK', label: 'Metrobank card (…7297)', where: 'the Metrobank app', completeThrough: '2026-12-04' },
   // PNB is READ. Its recent-transactions list ends with "Nothing Follows" on
   // four FACEBK charges totalling PHP44,006.14 — exactly the card's
   // outstanding balance, so the whole card is advertising and nothing is
@@ -326,10 +326,10 @@ export const ACCRUED_AD_SPEND: AccruedAdSpend[] = [
     // and Maya statements arrive, their real charges replace this entry.
     from: '2026-11-12',
     to: '2026-12-01',
-    amount: 4489596,
+    amount: 3292875,
     source: 'UNKNOWN',
     basis:
-      'Meta Ads Manager campaign export, 12 Nov to 1 Dec 2026, six accounts: PHP195,080.05 total spend on 987 reported purchases. Less the Meta-billed amounts now matched to cards inside the window — GoTyme PHP15,846.32, PNB PHP44,006.14, Metrobank PHP89,008.63 as billed, and Maya PHP1,323.00 on 12 Nov from its statement — leaving PHP44,895.96 still unmatched. That remainder is the unread tail of RCBC and GoTyme plus Maya after its 12 Nov billing date. Source stays UNKNOWN because the export does not say which card paid.',
+      'Meta Ads Manager campaign export, 12 Nov to 1 Dec 2026, six accounts: PHP195,080.05 total spend on 987 reported purchases. Less the Meta-billed amounts now matched to cards inside the window — GoTyme PHP15,846.32, PNB PHP44,006.14, Metrobank PHP89,008.63 plus PHP5,895.00 on 30 Nov and PHP6,072.21 on 1 Dec as billed, and Maya PHP1,323.00 on 12 Nov — leaving PHP32,928.75 still unmatched. That remainder is the unread tail of RCBC and GoTyme plus Maya after its 12 Nov billing date. Source stays UNKNOWN because the export does not say which card paid.',
     supersededBy:
       'Maya from 13 Nov, RCBC from 8 Nov and GoTyme from 17 Nov. PNB, Metrobank and Maya to 12 Nov are read.',
   },
