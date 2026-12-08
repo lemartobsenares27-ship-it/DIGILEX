@@ -313,6 +313,43 @@ export const SEED_STATEMENTS: SeedSoa[] = [
   { soaNumber: 'SOA202612041206MNL-V11913', periodFrom: '2026-12-04', periodTo: '2026-12-06', cod: 7657700, commission: 210585, vat: 25270, shipping: 1264800, rtsFee: 85400, adjustments: 0, net: 6071645, received: null, receivedOn: null, ref: null },
 ]
 
+/**
+ * THE FULL AUDIT, run 8 December 2026 once the December parcel export and
+ * POS orders 41-46 had arrived. The question was simply: are the statements
+ * correct?
+ *
+ * SHIPPING IS EXACT. Over 20 September to 26 November — 48 statements, the
+ * window where the parcel export covers both dispatch and delivery — J&T
+ * billed PHP241,968.00 of shipping and the parcels come to PHP241,968.00.
+ * Zero difference across two months. Shipping is the line most open to
+ * padding, it is billed on dispatch so it cannot hide behind delivery
+ * timing, and it matches to the centavo.
+ *
+ * COMMISSION AND VAT ARE EXACT across all 69 statements: 2.7500% of COD and
+ * 12.000% of commission. Every stated net recomputes from its own lines to
+ * PHP1,158,348.37, the sum of all of them, with no rounding drift.
+ *
+ * COD SITS WITHIN +/-1.3% AND OSCILLATES IN SIGN. Pulling the window end
+ * back day by day gives +0.96%, +0.99%, +1.03%, -1.32%, +0.50%, -0.69%.
+ * A courier over-declaring would be positive every time. Changing sign is
+ * the signature of statement periods not aligning with a date filter: a
+ * day's deliveries fall inside or outside depending on where the cut lands.
+ *
+ * RTS CONVERGES ON ZERO AS YOU MOVE AWAY FROM THE SNAPSHOT. 11.72% at
+ * 26 November, then 10.68, 9.73, 6.58, 5.16, and 1.98% at 15 November.
+ * That is exactly the shape of the Sep-Nov export being a snapshot taken on
+ * 28-29 November: the nearer the edge, the more returns had not finished.
+ * It is stale data here, not over-billing there.
+ *
+ * CONCLUSION: NOTHING TO DISPUTE. Across 69 statements the only findings
+ * have ever been a valuation fee correctly billed but never discussed, and
+ * an RTS timing pattern that nets to J&T charging PHP392 UNDER the rule.
+ *
+ * What would sharpen it further is a refreshed My Waybill export covering
+ * late-November dispatches, so the 154 parcels frozen mid-journey in the
+ * snapshot get their final status. That closes the residual, and it is
+ * housekeeping rather than a claim.
+ */
 export interface SoaSeedResult {
   added: number
   skipped: number
