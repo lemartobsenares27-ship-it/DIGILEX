@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { dataStamp } from '../lib/jntvip/buildStamp'
 import { NavLink, Outlet } from 'react-router-dom'
 import { UploadCloud, AlertOctagon, Boxes, ShieldCheck, Wallet, BookOpen, Target, Coins, Boxes as BoxesIcon, Waves, Lightbulb, CalendarRange, Layers, Gauge, Sun, Moon, Menu, PackageX, Receipt, CalendarClock, Scale, Calculator, Truck } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
@@ -52,6 +53,11 @@ const NAV: { heading: string; items: { to: string; label: string; icon: typeof T
 
 
 export default function JntVipLayout() {
+  // Stated in the header so a cached bundle is visible instead of guessable.
+  const stamp = dataStamp()
+  const built = new Date(stamp.builtAt).toLocaleString('en-PH', {
+    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false,
+  })
   const [theme, toggleTheme] = useTheme()
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -127,8 +133,13 @@ export default function JntVipLayout() {
           <button className="rounded-lg p-2 md:hidden" style={{ color: 'var(--text-secondary)' }} onClick={() => setMobileOpen(true)} aria-label="Open menu">
             <Menu size={20} />
           </button>
-          <div className="hidden text-xs md:block" style={{ color: 'var(--text-muted)' }}>
-            Separate system — this reconciles J&amp;T VIP only, and shares no data with the financial dashboard.
+          <div className="hidden min-w-0 text-xs md:block" style={{ color: 'var(--text-muted)' }}>
+            <span className="tabular" title={`This page was built ${stamp.builtAt}. If these figures look old, the browser is serving a cached bundle — hard refresh with Ctrl/Cmd+Shift+R.`}>
+              Data to <strong style={{ color: 'var(--text-secondary)' }}>{stamp.statementsTo}</strong>
+              {' · '}{stamp.statements} statements
+              {' · '}{stamp.parcels.toLocaleString('en-PH')} parcels
+              {' · '}built {built}
+            </span>
           </div>
           <button
             onClick={toggleTheme}
