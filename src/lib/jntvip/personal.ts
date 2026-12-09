@@ -90,6 +90,35 @@ export const INSTALMENTS: Instalment[] = [
 
 export const RECURRING: Recurring[] = [
   {
+    // THE UNIONBANK LOAN, and a reclassification I owe an explanation for.
+    //
+    // November's UnionBank history showed PHP4,650 leaving by auto-debit and
+    // this model called it "settling a card whose charges are already
+    // counted", so it was excluded from everything on the grounds that
+    // counting a card payment double-counts the advertising on it. That
+    // reasoning is right for a card and wrong here: the owner confirmed on
+    // 9 December that the UnionBank auto-debit is the LOAN.
+    //
+    // A loan payment is not a card payment. The interest inside it is a real
+    // cost that appears nowhere else in these books — it is the "loan
+    // interest" flagged as missing on every take-home figure since the
+    // balance sheet was built — and the principal inside it is cash that
+    // leaves whether or not it is an expense.
+    //
+    // PHP4,650 is what the bank statement shows; the owner says "about
+    // PHP5,000". The statement wins, as it always does here, and the
+    // difference is small enough not to matter until a loan document settles
+    // it. What that document would also settle is the split: how much of each
+    // payment is interest and how much repays principal. Until then the whole
+    // payment is shown as cash out, which is correct for take-home and
+    // overstates the expense portion. Said plainly rather than split on a
+    // guess.
+    key: 'unionbank-loan',
+    label: 'UnionBank loan',
+    amount: 465000,
+    detail: 'Auto-debit, confirmed by the owner as the loan. PHP4,650 on the November statement; the interest-and-principal split is not yet known, so the whole payment is shown',
+  },
+  {
     key: 'family',
     label: 'Transfers to family',
     amount: 668100,
