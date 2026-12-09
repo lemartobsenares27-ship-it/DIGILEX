@@ -10,6 +10,10 @@ import { Link } from 'react-router-dom'
 import Card from '../../components/Card'
 import PageHeader from '../../components/PageHeader'
 import { plan, splitFunds, type PlannerInputs } from '../../lib/jntvip/planner'
+import { monthPresets } from '../../lib/jntvip/plannerMonths'
+import { useLiveTable } from '../../hooks/useLiveTable'
+import { jntVipDb } from '../../lib/jntvip/db'
+import type { JntVipSoaCheckRow, JntVipParcelRow, JntVipOperatingExpenseRow } from '../../lib/jntvip/types'
 
 const peso = (c: number) =>
   (c < 0 ? '-₱' : '₱') + (Math.abs(c) / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -57,6 +61,18 @@ function Field({
 }
 
 export default function JntVipPlanner() {
+  const soaRows = (useLiveTable(jntVipDb.soaChecks) as JntVipSoaCheckRow[]) ?? []
+  const parcelRows = (useLiveTable(jntVipDb.parcels) as JntVipParcelRow[]) ?? []
+  const expenseRows = (useLiveTable(jntVipDb.operatingExpenses) as JntVipOperatingExpenseRow[]) ?? []
+
+  // One preset per real month, so the same waterfall can describe a month
+  // that HAPPENED rather than only one being considered.
+  const presets = useMemo(
+    () => (soaRows.length ? monthPresets(soaRows, parcelRows, expenseRows) : []),
+    [soaRows, parcelRows, expenseRows],
+  )
+  const [picked, setPicked] = useState<string | null>(null)
+
   const [i, setI] = useState<PlannerInputs>(DEFAULTS)
   const [revolvingPct, setRevolvingPct] = useState(40)
   const [reservePct, setReservePct] = useState(30)
@@ -73,30 +89,69 @@ export default function JntVipPlanner() {
     <div>
       <PageHeader
         title="Profit Calculator"
-        description="If I put this much into ads at this return, what comes out? Pre-filled with your own measured figures — change any of them."
+        description="If I put this much into ads at this return, what comes out? Load a real month to see what it actually did, then change any figure to test a decision."
       />
 
       <div className="mb-4 grid gap-4 lg:grid-cols-[22rem_1fr]">
         <Card title="Inputs">
+          {presets.length > 0 && (
+            <div className="mb-3">
+              <div className="mb-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                Load a month that actually happened
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {presets.map((m) => (
+                  <button
+                    key={m.key}
+                    onClick={() => { setI(m.inputs); setPicked(m.key) }}
+                    className="rounded-lg border px-2.5 py-1 text-xs font-medium"
+                    style={{
+                      borderColor: picked === m.key ? 'var(--series-orange)' : 'var(--border-hairline)',
+                      color: picked === m.key ? 'var(--text-primary)' : 'var(--text-secondary)',
+                      background: picked === m.key ? 'color-mix(in srgb, var(--series-orange) 12%, transparent)' : 'transparent',
+                    }}
+                    title={m.adsIncomplete ? `${m.label}'s advertising is not fully loaded, so its profit is a ceiling.` : `${m.label} made ${peso0(m.actualProfit)} in the books.`}
+                  >
+                    {m.label}
+                    {m.adsIncomplete && <span style={{ color: 'var(--status-warning-ink)' }}> ≤</span>}
+                  </button>
+                ))}
+              </div>
+              {picked && (() => {
+                const m = presets.find((x) => x.key === picked)
+                if (!m) return null
+                const drift = r.netProfit - m.actualProfit
+                return (
+                  <p className="mt-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    The books say {m.label} made <strong style={{ color: 'var(--text-primary)' }}>{peso0(m.actualProfit)}</strong>.
+                    {Math.abs(drift) > 100 && (
+                      <> This model shows {peso0(r.netProfit)} — {peso0(Math.abs(drift))} {drift > 0 ? 'higher' : 'lower'}, because it charges product cost on every parcel dispatched and credits {Math.round(i.rtsRecoveryRate * 100)}% of returned stock back, which the P&L does not attempt.</>
+                    )}
+                    {m.adsIncomplete && <> Its advertising is not fully loaded, so treat the profit as a ceiling.</>}
+                  </p>
+                )
+              })()}
+            </div>
+          )}
           <div className="space-y-3">
-            <Field label="Ad spend for the period" value={i.adSpend / 100} onChange={(n) => set({ adSpend: Math.round(n * 100) })} suffix="₱" step={1000} hint="November ran about ₱214,000 a month" />
+            <Field label="Ad spend for the period" value={i.adSpend / 100} onChange={(n) => set({ adSpend: Math.round(n * 100) })} suffix="₱" step={1000} hint={presets.length ? `Measured: ${peso0(presets[presets.length - 1].inputs.adSpend)} in ${presets[presets.length - 1].label}` : undefined} />
             <Field label="ROAS" value={i.roas} onChange={(n) => set({ roas: n })} suffix="x" step={0.01} hint="Best month 2.61x · break-even about 2.00x" />
             <Field label="Days in the period" value={i.days} onChange={(n) => set({ days: n })} suffix="days" />
-            <Field label="Average COD per parcel" value={i.pricePerParcel / 100} onChange={(n) => set({ pricePerParcel: Math.round(n * 100) })} suffix="₱" hint="Measured: ₱464.88" />
-            <Field label="Product cost per parcel" value={i.cogPerParcel / 100} onChange={(n) => set({ cogPerParcel: Math.round(n * 100) })} suffix="₱" hint="1.198 bottles × ₱40" />
-            <Field label="Return rate" value={i.rtsRate * 100} onChange={(n) => set({ rtsRate: n / 100 })} suffix="%" step={0.01} hint="Measured: 12.63%" />
-            <Field label="Shipping per dispatched parcel" value={i.shippingPerParcel / 100} onChange={(n) => set({ shippingPerParcel: Math.round(n * 100) })} suffix="₱" hint="Measured: ₱78.35 · billed on dispatch" />
+            <Field label="Average COD per parcel" value={i.pricePerParcel / 100} onChange={(n) => set({ pricePerParcel: Math.round(n * 100) })} suffix="₱" hint={picked ? undefined : "Measured across all delivered parcels"} />
+            <Field label="Product cost per parcel" value={i.cogPerParcel / 100} onChange={(n) => set({ cogPerParcel: Math.round(n * 100) })} suffix="₱" hint={`${(i.cogPerParcel / 4000).toFixed(3)} bottles × ₱40`} />
+            <Field label="Return rate" value={i.rtsRate * 100} onChange={(n) => set({ rtsRate: n / 100 })} suffix="%" step={0.01} hint="Measured from settled parcels" />
+            <Field label="Shipping per dispatched parcel" value={i.shippingPerParcel / 100} onChange={(n) => set({ shippingPerParcel: Math.round(n * 100) })} suffix="₱" hint="Billed on dispatch — returns are charged too" />
             <Field label="COD commission" value={i.codFeeRate * 100} onChange={(n) => set({ codFeeRate: n / 100 })} suffix="%" step={0.01} hint="J&T charges you 2.75%" />
             <Field label="VAT on the commission" value={i.vatRate * 100} onChange={(n) => set({ vatRate: n / 100 })} suffix="%" />
-            <Field label="Running costs (OPEX)" value={i.opex / 100} onChange={(n) => set({ opex: Math.round(n * 100) })} suffix="₱" step={1000} hint="About ₱50,000 a month" />
+            <Field label="Running costs (OPEX)" value={i.opex / 100} onChange={(n) => set({ opex: Math.round(n * 100) })} suffix="₱" step={1000} hint={presets.length ? `${peso0(presets[presets.length - 1].inputs.opex)} in ${presets[presets.length - 1].label}` : undefined} />
             <Field label="Returned stock you can resell" value={i.rtsRecoveryRate * 100} onChange={(n) => set({ rtsRecoveryRate: n / 100 })} suffix="%" hint="Assumption — nobody has measured this" />
           </div>
           <button
-            onClick={() => setI(DEFAULTS)}
+            onClick={() => { setI(presets.length ? presets[presets.length - 1].inputs : DEFAULTS); setPicked(presets.length ? presets[presets.length - 1].key : null) }}
             className="mt-4 w-full rounded-lg border py-2 text-sm font-medium"
             style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
           >
-            Reset to your measured figures
+            {presets.length ? `Reset to ${presets[presets.length - 1].label}` : 'Reset to your measured figures'}
           </button>
         </Card>
 

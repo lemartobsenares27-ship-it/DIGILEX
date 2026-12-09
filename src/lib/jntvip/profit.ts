@@ -395,6 +395,10 @@ export const NORMAL_AD_SHARE = 0.5485
 export interface ProfitPeriod {
   key: string
   label: string
+  /** First day the period's statements cover. */
+  from: string
+  /** Last day the period's statements cover. */
+  to: string
   days: number
   statements: number
   revenue: number
@@ -573,6 +577,8 @@ export function profitByPeriod(
 
       return {
         key,
+        from,
+        to,
         adsIncomplete: to > AD_COMPLETE_THROUGH,
         shipping,
         dispatchSkew,
