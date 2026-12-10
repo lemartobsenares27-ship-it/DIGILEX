@@ -220,10 +220,15 @@ export const DAYS_PER_MONTH = 30.4375
  * and frequency of each recurring payment on it.
  */
 export const UNEXAMINED_ACCOUNT = {
-  account: 'UnionBank, second account',
+  account: 'UnionBank \u20264912',
+  label: 'UnionBank \u20264912 (second account)',
   fundedBy: 'MariBank, by QR transfer',
   knownPayees: ['Pancake POS', 'Botcake'],
   statedOn: '2026-12-10',
+  // Narrowed by the owner on 10 December: the software is paid from this one
+  // account only, not spread across both. So one statement closes the whole
+  // gap — there is no second place to look afterwards.
+  soleSource: true,
 } as const
 
 export const OPERATING_EXPENSES: OperatingExpense[] = [

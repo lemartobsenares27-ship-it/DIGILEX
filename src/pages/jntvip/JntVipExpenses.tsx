@@ -300,9 +300,9 @@ export default function JntVipExpenses() {
         )}
         <p className="mt-3 text-xs" style={{ color: 'var(--status-critical)' }}>
           <strong>Software is missing from this table, and it is not small.</strong>{' '}
-          {UNEXAMINED_ACCOUNT.knownPayees.join(' and ')} are paid from a second{' '}
-          {UNEXAMINED_ACCOUNT.account.split(',')[0]} account funded by QR transfer from MariBank,
-          and that account's outgoings have never been examined. Transfers between your own
+          {UNEXAMINED_ACCOUNT.knownPayees.join(' and ')} are paid from{' '}
+          {UNEXAMINED_ACCOUNT.label}, funded by QR transfer from MariBank, and that account's
+          outgoings have never been examined. Transfers between your own
           accounts are correctly excluded from costs — but what the receiving account then spends
           is a cost, and nobody looked. Pancake is the system every order export comes out of and
           Botcake runs the Messenger funnel, so neither is optional. Send that account's statement
