@@ -19,7 +19,7 @@ import PageHeader from '../../components/PageHeader'
 import { useLiveTable } from '../../hooks/useLiveTable'
 import { jntVipDb } from '../../lib/jntvip/db'
 import type { JntVipOperatingExpenseRow, JntVipSoaCheckRow, JntVipParcelRow } from '../../lib/jntvip/types'
-import { OPERATING_EXPENSES, toOperatingExpenses, CSR_NEW_RATE_FROM, UNEXAMINED_ACCOUNT } from '../../lib/jntvip/operatingCosts'
+import { OPERATING_EXPENSES, toOperatingExpenses, CSR_NEW_RATE_FROM, SOFTWARE_ACCOUNT } from '../../lib/jntvip/operatingCosts'
 import { profitAndLoss } from '../../lib/jntvip/profit'
 import { AD_CARDS, AD_COMPLETE_THROUGH, UNREAD_AD_CARDS, adSpendBySource, accruedBetween } from '../../lib/jntvip/adSpend'
 import OperatingExpenseEditor from './OperatingExpenseEditor'
@@ -298,16 +298,28 @@ export default function JntVipExpenses() {
             parcel that comes back was still picked and packed.
           </p>
         )}
-        <p className="mt-3 text-xs" style={{ color: 'var(--status-critical)' }}>
-          <strong>Software is missing from this table, and it is not small.</strong>{' '}
-          {UNEXAMINED_ACCOUNT.knownPayees.join(' and ')} are paid from{' '}
-          {UNEXAMINED_ACCOUNT.label}, funded by QR transfer from MariBank, and that account's
-          outgoings have never been examined. Transfers between your own
-          accounts are correctly excluded from costs — but what the receiving account then spends
-          is a cost, and nobody looked. Pancake is the system every order export comes out of and
-          Botcake runs the Messenger funnel, so neither is optional. Send that account's statement
-          and these become real rows; until then every figure on this page is too low by whatever
-          they cost.
+        {p.from < SOFTWARE_ACCOUNT.chargedFrom && (
+          <p className="mt-3 text-xs" style={{ color: 'var(--status-critical)' }}>
+            <strong>Software is not charged to this period, and it should be.</strong>{' '}
+            {SOFTWARE_ACCOUNT.payees.join(', ')} are paid from {SOFTWARE_ACCOUNT.label} and cost{' '}
+            {peso(SOFTWARE_ACCOUNT.monthlyTotal)} a month, but the statement only reaches back to{' '}
+            {SOFTWARE_ACCOUNT.exportFrom}, so they are charged from{' '}
+            {SOFTWARE_ACCOUNT.chargedFrom} onwards only. Both services were running in September
+            and October — this app reads POS exports Pancake produced in September — so those
+            months are too profitable by roughly {peso(SOFTWARE_ACCOUNT.monthlyTotal)} each. They
+            are not back-charged, because two months of a rate nobody has seen is a month that
+            never happened. Send ...4912 from 1 September and they become real.
+          </p>
+        )}
+        <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+          Software on this table was read off {SOFTWARE_ACCOUNT.label} on{' '}
+          {SOFTWARE_ACCOUNT.statedOn}, covering {SOFTWARE_ACCOUNT.exportFrom} to{' '}
+          {SOFTWARE_ACCOUNT.exportTo}. Every balance on that statement chains exactly, so no
+          fourth payee is hiding between the rows. All three are foreign merchants, so the peso
+          amounts already include UnionBank's charge for a foreign card transaction — unlike the
+          Metrobank ad charges, nothing needs grossing up. The Claude subscription is charged to
+          the business because that is the account it leaves from; say the word and it moves to
+          personal.
         </p>
         {p.from < CSR_NEW_RATE_FROM && (
           <p className="mt-3 text-xs" style={{ color: 'var(--status-warning-ink)' }}>

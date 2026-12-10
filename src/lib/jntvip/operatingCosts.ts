@@ -70,6 +70,15 @@ export const CSR_NEW_RATE_FROM = '2026-11-16'
 export const DAYS_PER_MONTH = 30.4375
 
 /**
+ * The day "what does a day cost right now" is priced at, when no date is given.
+ *
+ * Every rate above is either open-ended or closed before this date, so it
+ * selects the current rate for each cost without a caller having to know which
+ * rows were superseded and when.
+ */
+export const RATES_KNOWN_TO = '2026-12-31'
+
+/**
  * What October's payroll actually looked like leaving the bank.
  *
  * The MariBank statement for 1-31 Oct 2026 was reconciled transaction by
@@ -180,55 +189,56 @@ export const DAYS_PER_MONTH = 30.4375
  * off the owner's take-home for money that had gone into stock they will sell.
  */
 /**
- * THE SECOND UNIONBANK ACCOUNT, AND WHAT IT PAYS FOR — NOT YET IN THIS MODEL.
+ * UNIONBANK ...4912 — THE SOFTWARE ACCOUNT. NOW READ, AND STILL SHORT OF TWO
+ * MONTHS.
  *
- * Stated by the owner on 10 December 2026: there are TWO UnionBank accounts.
- * Money moves from MariBank to the second one by QR transfer, and that account
- * pays business expenses — Botcake and Pancake among them, and others not yet
- * named.
+ * The owner named the account on 10 December 2026 and sent its transaction
+ * history the same day. It is a dedicated pass-through: MariBank tops it up by
+ * QR to within pesos of each charge and it drains back to near zero. The three
+ * payees it found are charged as `software-botcake`, `software-pancake` and
+ * `software-claude` below.
  *
- * WHY THIS WAS MISSED, BECAUSE THE REASONING LOOKED SOUND. This repo excludes
- * transfers between the owner's own accounts on the principle that moving
- * money is not spending it: MariBank funds the GoTyme card, and that card's
- * charges are already counted as advertising, so counting the transfer too
- * would charge the same advertising twice. That principle is correct and it
- * stays.
+ * WHY IT WAS EVER MISSED, BECAUSE THE REASONING LOOKED SOUND. This repo
+ * excludes transfers between the owner's own accounts on the principle that
+ * moving money is not spending it: MariBank funds the GoTyme card, and that
+ * card's charges are already counted as advertising, so counting the transfer
+ * too would charge the same advertising twice. That principle is correct and
+ * it stays. It was applied to PHP251,803 of November transfers "to the owner's
+ * own accounts" and the enquiry stopped there. The transfer is indeed not an
+ * expense. What the receiving account SPENDS is, and nobody looked.
  *
- * It was applied to PHP251,803 of November transfers "to the owner's own
- * accounts" and the enquiry stopped there. The transfer is indeed not an
- * expense. What the receiving account SPENDS is, and nobody looked. A second
- * account was never on the list of things to ask about, so its outgoings have
- * never been examined at all.
+ * WHAT THE EXPORT COVERS: 16 November to 9 December 2026. Every balance chains
+ * exactly across it, so nothing is hidden between the rows IN that window.
  *
- * WHAT IS KNOWN TO BE MISSING:
- *   Pancake POS  — the system every order export in this repo comes out of
- *   Botcake      — the Messenger automation behind 2,758 ad conversations
- *   others       — unnamed, on the same account
+ * WHAT IT STILL DOES NOT COVER: September and October. Both services were
+ * demonstrably running then — this app reads POS exports that Pancake produced
+ * in September, and the Messenger funnel Botcake drives was carrying ad
+ * conversations throughout. So September and October are short by something
+ * close to a full month of software each, roughly PHP7,700, and the figures
+ * for those two months are too high by that much. They are NOT back-charged
+ * here: inventing two months of a rate nobody has seen is the mistake this
+ * file exists to avoid, and a month that never happened is the most expensive
+ * error in this repo.
  *
- * Neither is optional. Stop paying them and the business stops taking orders,
- * which makes them running costs exactly like the electricity below. Every
- * peso of them comes straight off the bottom line, because they are fixed and
- * do not scale with sales, and every peso also raises the break-even ROAS that
- * decides whether a week makes money.
- *
- * NOT ESTIMATED, DELIBERATELY. A guessed subscription would flow into profit,
- * break-even and take-home and be indistinguishable from a measured one. The
- * gap is recorded here instead, so it is visible and survives this container,
- * which is how the J&T credit references survived and these did not.
- *
- * TO CLOSE IT: the second UnionBank account's statement, or just the amount
- * and frequency of each recurring payment on it.
+ * TO CLOSE THE REST: the same transaction history for ...4912 from 1 September
+ * 2026. It would also confirm the 9 November Botcake pair that the monthly
+ * reading of that subscription rests on.
  */
-export const UNEXAMINED_ACCOUNT = {
+export const SOFTWARE_ACCOUNT = {
   account: 'UnionBank \u20264912',
-  label: 'UnionBank \u20264912 (second account)',
+  label: 'UnionBank \u20264912 (software account)',
   fundedBy: 'MariBank, by QR transfer',
-  knownPayees: ['Pancake POS', 'Botcake'],
+  payees: ['Botcake', 'Pancake POS', 'Claude'],
   statedOn: '2026-12-10',
-  // Narrowed by the owner on 10 December: the software is paid from this one
-  // account only, not spread across both. So one statement closes the whole
-  // gap — there is no second place to look afterwards.
-  soleSource: true,
+  /** The window the owner's export actually covers. Balances chain across it. */
+  exportFrom: '2026-11-16',
+  exportTo: '2026-12-09',
+  /** Charged from here. Earlier months are uncosted, not zero. */
+  chargedFrom: '2026-11-01',
+  /** Months the services ran but no statement has been seen for. */
+  uncostedMonths: ['2026-09', '2026-10'],
+  /** Full monthly run rate of the three rows, in centavos. */
+  monthlyTotal: 462665 + 158000 + 148717,
 } as const
 
 export const OPERATING_EXPENSES: OperatingExpense[] = [
@@ -415,6 +425,82 @@ export const OPERATING_EXPENSES: OperatingExpense[] = [
     rate: 100000,
     detail: 'Monthly connection, pro-rated across the period',
   },
+
+  // SOFTWARE, read off UnionBank ...4912 on 10 December 2026.
+  //
+  // Every balance on that statement chains exactly from PHP39.70 on 16 Nov to
+  // PHP35.03 on 9 Dec, so the window holds every transaction in it and there
+  // is no fourth payee hiding between the rows. The account is a pass-through:
+  // MariBank tops it up by QR to within pesos of each charge and it drains
+  // back to near zero (PHP2.53, PHP18.29, PHP35.03). PHP7,670.00 in,
+  // PHP7,674.67 out, the PHP4.67 difference being the opening balance spent.
+  //
+  // All three are foreign merchants (Singapore, United States), so the peso
+  // figures already include whatever UnionBank adds for a foreign card
+  // transaction. Nothing has to be grossed up the way Metrobank's ad charges
+  // do — these ARE the posted amounts.
+  //
+  // CHARGED FROM 1 NOVEMBER, NOT FROM THE DATE EACH CHARGE LANDED. A
+  // subscription billed on the 9th covers the 9th to the 8th; the service ran
+  // all month either way. Pro-rating from mid-month would have charged
+  // November PHP4,804 against roughly PHP7,667 of real cash out, which is the
+  // wrong answer by a third.
+  {
+    // Seven charges in the window: two on 27 Nov at PHP657.12, three on 30 Nov
+    // in one PHP1,971.36 debit (exactly 3 x 657.12), two on 9 Dec at
+    // PHP660.95. The unit drifted 0.58% on FX, not on price.
+    //
+    // ASSUMED: that these are seven monthly per-page subscriptions on
+    // staggered renewal days, not one-off top-ups. The statement supports it
+    // and nothing in it contradicts it — renewal days of 9, 27 and 30 predict
+    // charges on exactly the dates seen and predict NOTHING between 16 and 26
+    // November or between 1 and 8 December, which is exactly what the window
+    // shows. Zero rows unexplained, zero expected rows missing. The 9 December
+    // pair implies a 9 November pair that falls in the un-exported first half
+    // of the month; a statement from 1 September would confirm it outright.
+    //
+    // Priced at seven units of the LATEST observed PHP660.95 rather than the
+    // older PHP657.12, which overstates by PHP26.81 a month. An unsettled rate
+    // is overstated rather than flattered throughout this file.
+    key: 'software-botcake',
+    label: 'Botcake (Messenger automation)',
+    basis: 'PER_MONTH',
+    rate: 462665,
+    assumed: true,
+    effectiveFrom: '2026-11-01',
+    detail:
+      'Seven subscriptions at PHP660.95 each on UnionBank ...4912, renewing on the 9th, 27th and 30th. Runs the Messenger funnel behind the ad conversations',
+  },
+  {
+    // One charge, PHP1,580.00 on 17 November, the merchant calling itself
+    // "PANCAKE SUBSCRIPTION". No second charge in the 23 days that follow,
+    // which is what monthly looks like; the next is due about 17 December and
+    // will settle it.
+    key: 'software-pancake',
+    label: 'Pancake POS',
+    basis: 'PER_MONTH',
+    rate: 158000,
+    assumed: true,
+    effectiveFrom: '2026-11-01',
+    detail:
+      'PHP1,580.00 charged 17 Nov 2026 on UnionBank ...4912. The POS every order export in this app comes out of',
+  },
+  {
+    // PHP1,487.17 on 16 November, "ANTHROPIC* CLAUDE SUB". Charged to the
+    // business because it is paid out of the business software account, on the
+    // same test as Pancake and Botcake: where the money left from, not what it
+    // feels like. It is a separate row precisely so it can be reclassified as
+    // personal in one line if the owner reads it the other way — that decision
+    // is the owner's and nobody else's.
+    key: 'software-claude',
+    label: 'Claude subscription',
+    basis: 'PER_MONTH',
+    rate: 148717,
+    assumed: true,
+    effectiveFrom: '2026-11-01',
+    detail:
+      'PHP1,487.17 charged 16 Nov 2026 on UnionBank ...4912. Business software by where it is paid from; say the word and it moves to personal',
+  },
 ]
 
 /**
@@ -582,10 +668,41 @@ export function chargeOperatingExpenses(
   })
 }
 
-/** What one day costs before a single bottle is sold. */
-export function fixedCostPerDay(expenses: OperatingExpense[] = OPERATING_EXPENSES): number {
+/** True where a rate is the one in force on `asOf`. `effectiveTo` is exclusive. */
+export function inForceOn(e: OperatingExpense, asOf: string): boolean {
+  if (e.effectiveFrom && asOf < e.effectiveFrom) return false
+  if (e.effectiveTo && asOf >= e.effectiveTo) return false
+  return true
+}
+
+/**
+ * What one day costs before a single bottle is sold.
+ *
+ * `asOf` PICKS THE RATE, and leaving it out is why this was wrong. The
+ * function summed every row that was not `retired`, which is not the same as
+ * every row in force: a rate that is CLOSED and REPLACED stays on the list by
+ * design, so that months costed at the old figure stay explainable. Summing
+ * both charged the one-CSR row beside the two-CSR row that superseded it, and
+ * the Meralco estimate beside the real bill that replaced it.
+ *
+ * It read PHP3,387.07 a day — PHP103,094 a month — against a November that
+ * actually cost PHP65,117. A 58% overstatement, on a figure captioned "owed
+ * before you sell a single bottle", which is the number you would use to
+ * decide whether to keep trading at all.
+ *
+ * The same trap as the PER_MONTH branch of `chargeOperatingExpenses`, which
+ * was fixed when the electricity estimate was closed. This path was not
+ * exercised then because no PER_DAY row had yet been superseded; the CSR
+ * change in November superseded one, and nothing caught it.
+ */
+export function fixedCostPerDay(
+  expenses: OperatingExpense[] = OPERATING_EXPENSES,
+  /** The day whose rates to price. Defaults to the last day rates are known for. */
+  asOf: string = RATES_KNOWN_TO,
+): number {
   return activeExpenses(expenses)
     .filter((e) => e.basis !== 'PER_BOTTLE')
+    .filter((e) => inForceOn(e, asOf))
     .reduce(
       (t, e) =>
         t +

@@ -881,10 +881,10 @@ export default function JntVipProfit() {
               Fixed cost, every day
             </div>
             <div className="text-2xl font-semibold tabular" style={{ color: 'var(--text-primary)' }}>
-              {peso(fixedCostPerDay(expenses))}
+              {peso(fixedCostPerDay(expenses, p.to))}
             </div>
             <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-              owed before you sell a single bottle
+              owed before you sell a single bottle, at this period&rsquo;s rates
             </div>
           </div>
           <div>
