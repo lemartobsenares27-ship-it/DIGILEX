@@ -179,6 +179,53 @@ export const DAYS_PER_MONTH = 30.4375
  * Treating it as personal spending, as an earlier reading did, took PHP9,522
  * off the owner's take-home for money that had gone into stock they will sell.
  */
+/**
+ * THE SECOND UNIONBANK ACCOUNT, AND WHAT IT PAYS FOR — NOT YET IN THIS MODEL.
+ *
+ * Stated by the owner on 10 December 2026: there are TWO UnionBank accounts.
+ * Money moves from MariBank to the second one by QR transfer, and that account
+ * pays business expenses — Botcake and Pancake among them, and others not yet
+ * named.
+ *
+ * WHY THIS WAS MISSED, BECAUSE THE REASONING LOOKED SOUND. This repo excludes
+ * transfers between the owner's own accounts on the principle that moving
+ * money is not spending it: MariBank funds the GoTyme card, and that card's
+ * charges are already counted as advertising, so counting the transfer too
+ * would charge the same advertising twice. That principle is correct and it
+ * stays.
+ *
+ * It was applied to PHP251,803 of November transfers "to the owner's own
+ * accounts" and the enquiry stopped there. The transfer is indeed not an
+ * expense. What the receiving account SPENDS is, and nobody looked. A second
+ * account was never on the list of things to ask about, so its outgoings have
+ * never been examined at all.
+ *
+ * WHAT IS KNOWN TO BE MISSING:
+ *   Pancake POS  — the system every order export in this repo comes out of
+ *   Botcake      — the Messenger automation behind 2,758 ad conversations
+ *   others       — unnamed, on the same account
+ *
+ * Neither is optional. Stop paying them and the business stops taking orders,
+ * which makes them running costs exactly like the electricity below. Every
+ * peso of them comes straight off the bottom line, because they are fixed and
+ * do not scale with sales, and every peso also raises the break-even ROAS that
+ * decides whether a week makes money.
+ *
+ * NOT ESTIMATED, DELIBERATELY. A guessed subscription would flow into profit,
+ * break-even and take-home and be indistinguishable from a measured one. The
+ * gap is recorded here instead, so it is visible and survives this container,
+ * which is how the J&T credit references survived and these did not.
+ *
+ * TO CLOSE IT: the second UnionBank account's statement, or just the amount
+ * and frequency of each recurring payment on it.
+ */
+export const UNEXAMINED_ACCOUNT = {
+  account: 'UnionBank, second account',
+  fundedBy: 'MariBank, by QR transfer',
+  knownPayees: ['Pancake POS', 'Botcake'],
+  statedOn: '2026-12-10',
+} as const
+
 export const OPERATING_EXPENSES: OperatingExpense[] = [
   // Payroll, per person, because one blended "support" rate was wrong in both
   // directions: Marcian works five days a week, not seven, and the CSR admin

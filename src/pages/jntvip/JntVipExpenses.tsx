@@ -19,7 +19,7 @@ import PageHeader from '../../components/PageHeader'
 import { useLiveTable } from '../../hooks/useLiveTable'
 import { jntVipDb } from '../../lib/jntvip/db'
 import type { JntVipOperatingExpenseRow, JntVipSoaCheckRow, JntVipParcelRow } from '../../lib/jntvip/types'
-import { OPERATING_EXPENSES, toOperatingExpenses, CSR_NEW_RATE_FROM } from '../../lib/jntvip/operatingCosts'
+import { OPERATING_EXPENSES, toOperatingExpenses, CSR_NEW_RATE_FROM, UNEXAMINED_ACCOUNT } from '../../lib/jntvip/operatingCosts'
 import { profitAndLoss } from '../../lib/jntvip/profit'
 import { AD_CARDS, AD_COMPLETE_THROUGH, UNREAD_AD_CARDS, adSpendBySource, accruedBetween } from '../../lib/jntvip/adSpend'
 import OperatingExpenseEditor from './OperatingExpenseEditor'
@@ -298,6 +298,17 @@ export default function JntVipExpenses() {
             parcel that comes back was still picked and packed.
           </p>
         )}
+        <p className="mt-3 text-xs" style={{ color: 'var(--status-critical)' }}>
+          <strong>Software is missing from this table, and it is not small.</strong>{' '}
+          {UNEXAMINED_ACCOUNT.knownPayees.join(' and ')} are paid from a second{' '}
+          {UNEXAMINED_ACCOUNT.account.split(',')[0]} account funded by QR transfer from MariBank,
+          and that account's outgoings have never been examined. Transfers between your own
+          accounts are correctly excluded from costs — but what the receiving account then spends
+          is a cost, and nobody looked. Pancake is the system every order export comes out of and
+          Botcake runs the Messenger funnel, so neither is optional. Send that account's statement
+          and these become real rows; until then every figure on this page is too low by whatever
+          they cost.
+        </p>
         {p.from < CSR_NEW_RATE_FROM && (
           <p className="mt-3 text-xs" style={{ color: 'var(--status-warning-ink)' }}>
             One open question on this period: <strong>two</strong> CSR admins are charged from{' '}
