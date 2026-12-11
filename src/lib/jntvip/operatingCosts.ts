@@ -459,9 +459,23 @@ export const OPERATING_EXPENSES: OperatingExpense[] = [
     // pair implies a 9 November pair that falls in the un-exported first half
     // of the month; a statement from 1 September would confirm it outright.
     //
-    // Priced at seven units of the LATEST observed PHP660.95 rather than the
-    // older PHP657.12, which overstates by PHP26.81 a month. An unsettled rate
-    // is overstated rather than flattered throughout this file.
+    // WHERE "SEVEN" COMES FROM: it is a count of charges, not something the
+    // statement labels. Two on the 27th, three on the 30th (that debit is
+    // PHP1,971.36, exactly 3 x 657.12 to the centavo), two on the 9th.
+    //
+    // The count may be wrong WITHOUT changing the money. If the PHP1,971.36 is
+    // one subscription on a tier that costs three times the small one rather
+    // than three separate pages, this is five subscriptions and the monthly
+    // bill is identical. The count matters only for deciding what to cancel.
+    //
+    // Priced at seven units of the LATEST observed PHP660.95 rather than at
+    // what was actually charged, PHP4,607.50, because the five November units
+    // will reprice at December's rate on their next renewal. That overstates
+    // by PHP19.15 a month: five units times the PHP3.83 FX drift, NOT seven
+    // times it, which is what an earlier version of this comment said and the
+    // reason PHP26.81 appears in the commit that added these rows. An
+    // unsettled rate is overstated rather than flattered throughout this file,
+    // so the figure stands; only the description of it was wrong.
     key: 'software-botcake',
     label: 'Botcake (Messenger automation)',
     basis: 'PER_MONTH',
