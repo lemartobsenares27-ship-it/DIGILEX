@@ -189,14 +189,15 @@ export const RATES_KNOWN_TO = '2026-12-31'
  * off the owner's take-home for money that had gone into stock they will sell.
  */
 /**
- * UNIONBANK ...4912 — THE SOFTWARE ACCOUNT. NOW READ, AND STILL SHORT OF TWO
- * MONTHS.
+ * UNIONBANK ...4912 — THE SOFTWARE ACCOUNT. READ, RECONCILED, AND STILL SHORT
+ * OF TWO MONTHS.
  *
- * The owner named the account on 10 December 2026 and sent its transaction
- * history the same day. It is a dedicated pass-through: MariBank tops it up by
- * QR to within pesos of each charge and it drains back to near zero. The three
- * payees it found are charged as `software-botcake`, `software-pancake` and
- * `software-claude` below.
+ * Two exports, sent 10 and 11 December 2026. They overlap and they JOIN: the
+ * second closes 8 November at PHP39.70 and the first opens 16 November from
+ * PHP39.70. Every balance chains across both, so 8 November to 9 December is
+ * one continuous ledger with nothing hidden in it. The account is a
+ * pass-through: MariBank tops it up by QR to within pesos of each charge and
+ * it drains back to near zero.
  *
  * WHY IT WAS EVER MISSED, BECAUSE THE REASONING LOOKED SOUND. This repo
  * excludes transfers between the owner's own accounts on the principle that
@@ -207,38 +208,51 @@ export const RATES_KNOWN_TO = '2026-12-31'
  * own accounts" and the enquiry stopped there. The transfer is indeed not an
  * expense. What the receiving account SPENDS is, and nobody looked.
  *
- * WHAT THE EXPORT COVERS: 16 November to 9 December 2026. Every balance chains
- * exactly across it, so nothing is hidden between the rows IN that window.
+ * WHAT THE SECOND EXPORT CHANGED, HAVING BEEN ASKED FOR ONLY TO CONFIRM A
+ * COUNT. It overturned two things the first had been read to mean:
  *
- * WHAT IT STILL DOES NOT COVER: September and October. Both services were
- * demonstrably running then — this app reads POS exports that Pancake produced
- * in September, and the Messenger funnel Botcake drives was carrying ad
- * conversations throughout. So September and October are short by something
- * close to a full month of software each, roughly PHP7,700, and the figures
- * for those two months are too high by that much. They are NOT back-charged
- * here: inventing two months of a rate nobody has seen is the mistake this
- * file exists to avoid, and a month that never happened is the most expensive
- * error in this repo.
+ *   - A FOURTH PAYEE. Kie AI, PHP324.98 on 8 November. It had never been
+ *     named and could not have been guessed.
+ *   - PANCAKE BILLS TWICE, PHP2,440.00 on the 8th and PHP1,580.00 on the
+ *     17th. It had been charged as one PHP1,580.00 subscription.
  *
- * TO CLOSE THE REST: the same transaction history for ...4912 from 1 September
- * 2026. It would also confirm the 9 November Botcake pair that the monthly
- * reading of that subscription rests on.
+ * And it settled the open question: Botcake billed THREE units on 8 November
+ * and TWO on 9 December, so that group does renew monthly and one of the
+ * three lapsed. Eight units in November, seven forward.
+ *
+ * NOVEMBER COST PHP11,067.57, against a forward run rate of PHP7,693.82. The
+ * difference is PHP3,374 of charges that did not recur, so November is costed
+ * at what it actually cost and December onward at what is evidenced to
+ * recur — two rows per payee, the November one closed at 1 December.
+ *
+ * WHAT IS STILL NOT COVERED: 1-7 November, and everything before it. The
+ * account held PHP93.50 on the morning of the 8th, which is its normal
+ * near-empty resting state and says nothing either way about the first week.
+ * September and October remain uncosted, and both services were demonstrably
+ * running then — this app reads POS exports Pancake produced in September. So
+ * those two months are too profitable by somewhere between PHP7,700 and
+ * PHP11,000 each. They are NOT back-charged: inventing two months of a rate
+ * nobody has seen is the mistake this file exists to avoid.
+ *
+ * TO CLOSE THE REST: the same transaction history from 1 September 2026.
  */
 export const SOFTWARE_ACCOUNT = {
   account: 'UnionBank \u20264912',
   label: 'UnionBank \u20264912 (software account)',
   fundedBy: 'MariBank, by QR transfer',
-  payees: ['Botcake', 'Pancake POS', 'Claude'],
-  statedOn: '2026-12-10',
-  /** The window the owner's export actually covers. Balances chain across it. */
-  exportFrom: '2026-11-16',
+  payees: ['Botcake', 'Pancake POS', 'Claude', 'Kie AI'],
+  statedOn: '2026-12-11',
+  /** Two exports that join at PHP39.70 on 8 Nov. Balances chain across both. */
+  exportFrom: '2026-11-08',
   exportTo: '2026-12-09',
   /** Charged from here. Earlier months are uncosted, not zero. */
   chargedFrom: '2026-11-01',
   /** Months the services ran but no statement has been seen for. */
   uncostedMonths: ['2026-09', '2026-10'],
-  /** Full monthly run rate of the three rows, in centavos. */
-  monthlyTotal: 462665 + 158000 + 148717,
+  /** What November actually cost, 8-30 Nov, reconciled to the centavo. */
+  novemberMeasured: 1106757,
+  /** What is evidenced as recurring from December. PHP3,374 less than November. */
+  forwardMonthly: 462665 + 158000 + 148717,
 } as const
 
 export const OPERATING_EXPENSES: OperatingExpense[] = [
@@ -426,94 +440,122 @@ export const OPERATING_EXPENSES: OperatingExpense[] = [
     detail: 'Monthly connection, pro-rated across the period',
   },
 
-  // SOFTWARE, read off UnionBank ...4912 on 10 December 2026.
+  // SOFTWARE, read off UnionBank ...4912. Two exports, 8-30 Nov and 16 Nov -
+  // 9 Dec, sent 10 and 11 December 2026. They overlap and they JOIN: the first
+  // closes 8 November at PHP39.70 and the second opens 16 November from
+  // PHP39.70. Every balance chains across both, so 8 November to 9 December is
+  // continuous and complete, and no payee is hiding between the rows.
   //
-  // Every balance on that statement chains exactly from PHP39.70 on 16 Nov to
-  // PHP35.03 on 9 Dec, so the window holds every transaction in it and there
-  // is no fourth payee hiding between the rows. The account is a pass-through:
-  // MariBank tops it up by QR to within pesos of each charge and it drains
-  // back to near zero (PHP2.53, PHP18.29, PHP35.03). PHP7,670.00 in,
-  // PHP7,674.67 out, the PHP4.67 difference being the opening balance spent.
+  // The account is a pass-through. MariBank tops it up by QR to within pesos
+  // of each charge and it drains back to near zero. November: PHP11,041.00 in,
+  // PHP11,067.57 out, PHP93.50 opening, PHP66.93 closing. It reconciles to the
+  // centavo.
   //
-  // All three are foreign merchants (Singapore, United States), so the peso
-  // figures already include whatever UnionBank adds for a foreign card
-  // transaction. Nothing has to be grossed up the way Metrobank's ad charges
-  // do — these ARE the posted amounts.
+  // All four payees are foreign merchants (Singapore, United States), so these
+  // peso figures already carry whatever UnionBank charges for a foreign card
+  // transaction. Unlike the Metrobank ad charges, nothing is grossed up.
   //
-  // CHARGED FROM 1 NOVEMBER, NOT FROM THE DATE EACH CHARGE LANDED. A
-  // subscription billed on the 9th covers the 9th to the 8th; the service ran
-  // all month either way. Pro-rating from mid-month would have charged
-  // November PHP4,804 against roughly PHP7,667 of real cash out, which is the
-  // wrong answer by a third.
+  // NOVEMBER IS CHARGED AT WHAT IT ACTUALLY COST, NOT AT A RUN RATE, because
+  // the two differ by PHP3,374 and the run rate is the smaller. Three things
+  // charged in November did not recur in December:
+  //
+  //   - Pancake billed TWICE, PHP2,440.00 on the 8th and PHP1,580.00 on the
+  //     17th. The 8th charge was due again on 8 December and did not come.
+  //   - Kie AI charged PHP324.98 on the 8th, once, and never again.
+  //   - Botcake billed THREE units on the 8th and only TWO on 9 December.
+  //
+  // Each November row therefore CLOSES at 1 December and a December row opens
+  // beside it at the forward rate, the same shape the Meralco estimate uses.
+  // Rates are grossed by DAYS_PER_MONTH/30 so that a 30-day November charges
+  // the measured cash rather than 98.6% of it.
+  //
+  // STILL NOT COVERED: 1-7 November, and everything before. The account held
+  // PHP93.50 on the morning of the 8th, which is its normal near-empty resting
+  // state and says nothing either way about the first week. September and
+  // October remain uncosted.
   {
-    // Seven charges in the window: two on 27 Nov at PHP657.12, three on 30 Nov
-    // in one PHP1,971.36 debit (exactly 3 x 657.12), two on 9 Dec at
-    // PHP660.95. The unit drifted 0.58% on FX, not on price.
-    //
-    // ASSUMED: that these are seven monthly per-page subscriptions on
-    // staggered renewal days, not one-off top-ups. The statement supports it
-    // and nothing in it contradicts it — renewal days of 9, 27 and 30 predict
-    // charges on exactly the dates seen and predict NOTHING between 16 and 26
-    // November or between 1 and 8 December, which is exactly what the window
-    // shows. Zero rows unexplained, zero expected rows missing. The 9 December
-    // pair implies a 9 November pair that falls in the un-exported first half
-    // of the month; a statement from 1 September would confirm it outright.
-    //
-    // WHERE "SEVEN" COMES FROM: it is a count of charges, not something the
-    // statement labels. Two on the 27th, three on the 30th (that debit is
-    // PHP1,971.36, exactly 3 x 657.12 to the centavo), two on the 9th.
-    //
-    // The count may be wrong WITHOUT changing the money. If the PHP1,971.36 is
-    // one subscription on a tier that costs three times the small one rather
-    // than three separate pages, this is five subscriptions and the monthly
-    // bill is identical. The count matters only for deciding what to cancel.
-    //
-    // Priced at seven units of the LATEST observed PHP660.95 rather than at
-    // what was actually charged, PHP4,607.50, because the five November units
-    // will reprice at December's rate on their next renewal. That overstates
-    // by PHP19.15 a month: five units times the PHP3.83 FX drift, NOT seven
-    // times it, which is what an earlier version of this comment said and the
-    // reason PHP26.81 appears in the commit that added these rows. An
-    // unsettled rate is overstated rather than flattered throughout this file,
-    // so the figure stands; only the description of it was wrong.
+    // 8 Nov: 3 x PHP649.94. 27 Nov: 2 x PHP657.12. 30 Nov: PHP1,971.36, which
+    // is 3 x 657.12 to the centavo. Eight units, PHP5,235.42.
     key: 'software-botcake',
+    label: 'Botcake (Nov, measured)',
+    basis: 'PER_MONTH',
+    rate: Math.round((523542 * DAYS_PER_MONTH) / 30),
+    effectiveFrom: '2026-11-01',
+    effectiveTo: '2026-12-01',
+    detail: 'Eight charges on UnionBank ...4912 in November: three on the 8th, two on the 27th, three on the 30th',
+  },
+  {
+    // PHP2,440.00 on the 8th and PHP1,580.00 on the 17th. Two different
+    // amounts nine days apart, so not one monthly subscription.
+    key: 'software-pancake',
+    label: 'Pancake POS (Nov, measured)',
+    basis: 'PER_MONTH',
+    rate: Math.round((402000 * DAYS_PER_MONTH) / 30),
+    effectiveFrom: '2026-11-01',
+    effectiveTo: '2026-12-01',
+    detail: 'Two charges on UnionBank ...4912 in November: PHP2,440.00 on the 8th and PHP1,580.00 on the 17th',
+  },
+  {
+    key: 'software-claude',
+    label: 'Claude subscription (Nov, measured)',
+    basis: 'PER_MONTH',
+    rate: Math.round((148717 * DAYS_PER_MONTH) / 30),
+    effectiveFrom: '2026-11-01',
+    effectiveTo: '2026-12-01',
+    detail: 'PHP1,487.17 charged 16 Nov 2026 on UnionBank ...4912',
+  },
+  {
+    // A FOURTH PAYEE, found only on the second export. One charge, 8 November,
+    // US merchant. The window runs to 9 December, so an 8 December renewal
+    // would have shown and did not. Read as a one-off credit purchase and
+    // charged to November alone, with no December row.
+    key: 'software-kie-ai',
+    label: 'Kie AI (Nov, one-off)',
+    basis: 'PER_MONTH',
+    rate: Math.round((32498 * DAYS_PER_MONTH) / 30),
+    effectiveFrom: '2026-11-01',
+    effectiveTo: '2026-12-01',
+    detail: 'PHP324.98 charged 8 Nov 2026 on UnionBank ...4912. Did not recur by 9 Dec, so charged once',
+  },
+
+  // DECEMBER ONWARD: only what is evidenced as recurring.
+  {
+    // Seven units at the latest PHP660.95. The 8th-of-the-month group is
+    // CONFIRMED recurring - three charged 8 Nov, two charged 9 Dec - and one
+    // of those three lapsed, which is where 8 becomes 7. The 27th and 30th
+    // groups have been seen once each and are assumed to renew; December's
+    // own statement will say.
+    key: 'software-botcake-dec',
     label: 'Botcake (Messenger automation)',
     basis: 'PER_MONTH',
     rate: 462665,
     assumed: true,
-    effectiveFrom: '2026-11-01',
-    detail:
-      'Seven subscriptions at PHP660.95 each on UnionBank ...4912, renewing on the 9th, 27th and 30th. Runs the Messenger funnel behind the ad conversations',
+    effectiveFrom: '2026-12-01',
+    detail: 'Seven subscriptions at PHP660.95, renewing on the 9th, 27th and 30th. Runs the Messenger funnel behind the ad conversations',
   },
   {
-    // One charge, PHP1,580.00 on 17 November, the merchant calling itself
-    // "PANCAKE SUBSCRIPTION". No second charge in the 23 days that follow,
-    // which is what monthly looks like; the next is due about 17 December and
-    // will settle it.
-    key: 'software-pancake',
+    // Only the 17th charge. The PHP2,440.00 of 8 November was due again on
+    // 8 December and did not come, so it is not carried forward.
+    key: 'software-pancake-dec',
     label: 'Pancake POS',
     basis: 'PER_MONTH',
     rate: 158000,
     assumed: true,
-    effectiveFrom: '2026-11-01',
-    detail:
-      'PHP1,580.00 charged 17 Nov 2026 on UnionBank ...4912. The POS every order export in this app comes out of',
+    effectiveFrom: '2026-12-01',
+    detail: 'PHP1,580.00 on the 17th. The POS every order export in this app comes out of. The PHP2,440.00 charged 8 Nov did not recur',
   },
   {
-    // PHP1,487.17 on 16 November, "ANTHROPIC* CLAUDE SUB". Charged to the
-    // business because it is paid out of the business software account, on the
-    // same test as Pancake and Botcake: where the money left from, not what it
-    // feels like. It is a separate row precisely so it can be reclassified as
-    // personal in one line if the owner reads it the other way — that decision
-    // is the owner's and nobody else's.
-    key: 'software-claude',
+    // Charged to the business because it is paid out of the business software
+    // account, the same test as Pancake and Botcake: where the money left
+    // from, not what it feels like. A separate row so it can be reclassified
+    // as personal in one line if the owner reads it the other way.
+    key: 'software-claude-dec',
     label: 'Claude subscription',
     basis: 'PER_MONTH',
     rate: 148717,
     assumed: true,
-    effectiveFrom: '2026-11-01',
-    detail:
-      'PHP1,487.17 charged 16 Nov 2026 on UnionBank ...4912. Business software by where it is paid from; say the word and it moves to personal',
+    effectiveFrom: '2026-12-01',
+    detail: 'PHP1,487.17 a month on UnionBank ...4912. Business software by where it is paid from; say the word and it moves to personal',
   },
 ]
 
@@ -597,6 +639,51 @@ const EXPENSE_CORRECTIONS: ExpenseCorrection[] = [
       detail: 'The monthly Meralco bill, pro-rated across the period',
     },
     why: 'Closes the PHP6,000 estimate at 31 Oct so the real bill does not stack on top of it',
+  },
+
+  // THE SAME DOUBLE CHARGE, CAUGHT BEFORE IT HAPPENED. The three software
+  // rows shipped open-ended on 10 December at the forward run rate. The
+  // second bank export then showed November cost PHP3,374 more than that run
+  // rate, so each November row is restated at the measured figure and CLOSED
+  // at 1 December, and a `-dec` row opens beside it. Without these three
+  // corrections a browser that already holds the open-ended rows would be
+  // billed both from December on — exactly how the Meralco estimate went
+  // wrong one commit earlier.
+  {
+    key: 'software-botcake',
+    was: { rate: 462665, effectiveTo: null },
+    set: {
+      label: 'Botcake (Nov, measured)',
+      rate: Math.round((523542 * DAYS_PER_MONTH) / 30),
+      assumed: false,
+      effectiveTo: '2026-12-01',
+      detail: 'Eight charges on UnionBank ...4912 in November: three on the 8th, two on the 27th, three on the 30th',
+    },
+    why: 'November actually cost PHP5,235.42 of Botcake, not the PHP4,626.65 forward rate',
+  },
+  {
+    key: 'software-pancake',
+    was: { rate: 158000, effectiveTo: null },
+    set: {
+      label: 'Pancake POS (Nov, measured)',
+      rate: Math.round((402000 * DAYS_PER_MONTH) / 30),
+      assumed: false,
+      effectiveTo: '2026-12-01',
+      detail: 'Two charges on UnionBank ...4912 in November: PHP2,440.00 on the 8th and PHP1,580.00 on the 17th',
+    },
+    why: 'Pancake billed twice in November, PHP4,020.00, not once at PHP1,580.00',
+  },
+  {
+    key: 'software-claude',
+    was: { rate: 148717, effectiveTo: null },
+    set: {
+      label: 'Claude subscription (Nov, measured)',
+      assumed: false,
+      rate: Math.round((148717 * DAYS_PER_MONTH) / 30),
+      effectiveTo: '2026-12-01',
+      detail: 'PHP1,487.17 charged 16 Nov 2026 on UnionBank ...4912',
+    },
+    why: 'Closes the open-ended row so the December one does not stack on it',
   },
 ]
 

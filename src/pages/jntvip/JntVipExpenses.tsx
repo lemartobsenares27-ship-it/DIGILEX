@@ -301,25 +301,30 @@ export default function JntVipExpenses() {
         {p.from < SOFTWARE_ACCOUNT.chargedFrom && (
           <p className="mt-3 text-xs" style={{ color: 'var(--status-critical)' }}>
             <strong>Software is not charged to this period, and it should be.</strong>{' '}
-            {SOFTWARE_ACCOUNT.payees.join(', ')} are paid from {SOFTWARE_ACCOUNT.label} and cost{' '}
-            {peso(SOFTWARE_ACCOUNT.monthlyTotal)} a month, but the statement only reaches back to{' '}
-            {SOFTWARE_ACCOUNT.exportFrom}, so they are charged from{' '}
-            {SOFTWARE_ACCOUNT.chargedFrom} onwards only. Both services were running in September
-            and October — this app reads POS exports Pancake produced in September — so those
-            months are too profitable by roughly {peso(SOFTWARE_ACCOUNT.monthlyTotal)} each. They
-            are not back-charged, because two months of a rate nobody has seen is a month that
-            never happened. Send ...4912 from 1 September and they become real.
+            {SOFTWARE_ACCOUNT.payees.join(', ')} are paid from {SOFTWARE_ACCOUNT.label}, which cost{' '}
+            {peso(SOFTWARE_ACCOUNT.novemberMeasured)} in November and runs at{' '}
+            {peso(SOFTWARE_ACCOUNT.forwardMonthly)} a month from December. The statement only
+            reaches back to {SOFTWARE_ACCOUNT.exportFrom}, so nothing is charged before{' '}
+            {SOFTWARE_ACCOUNT.chargedFrom}. Both services were running in September and October —
+            this app reads POS exports Pancake produced in September — so those months are too
+            profitable by somewhere between {peso(SOFTWARE_ACCOUNT.forwardMonthly)} and{' '}
+            {peso(SOFTWARE_ACCOUNT.novemberMeasured)} each. They are not back-charged, because two
+            months of a rate nobody has seen is a month that never happened. Send ...4912 from
+            1 September and they become real.
           </p>
         )}
         <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
-          Software on this table was read off {SOFTWARE_ACCOUNT.label} on{' '}
-          {SOFTWARE_ACCOUNT.statedOn}, covering {SOFTWARE_ACCOUNT.exportFrom} to{' '}
-          {SOFTWARE_ACCOUNT.exportTo}. Every balance on that statement chains exactly, so no
-          fourth payee is hiding between the rows. All three are foreign merchants, so the peso
-          amounts already include UnionBank's charge for a foreign card transaction — unlike the
-          Metrobank ad charges, nothing needs grossing up. The Claude subscription is charged to
-          the business because that is the account it leaves from; say the word and it moves to
-          personal.
+          Software was read off {SOFTWARE_ACCOUNT.label} on {SOFTWARE_ACCOUNT.statedOn}, from two
+          exports that join at ₱39.70 on 8 November and chain every balance from{' '}
+          {SOFTWARE_ACCOUNT.exportFrom} to {SOFTWARE_ACCOUNT.exportTo} — so no fifth payee is
+          hiding between the rows. November is charged at what it actually cost,{' '}
+          {peso(SOFTWARE_ACCOUNT.novemberMeasured)}, rather than at the{' '}
+          {peso(SOFTWARE_ACCOUNT.forwardMonthly)} that recurs: Pancake billed twice that month,
+          Kie AI charged once and never again, and Botcake billed eight units where seven now
+          renew. All four are foreign merchants, so the peso amounts already include UnionBank's
+          charge for a foreign card transaction — unlike the Metrobank ad charges, nothing needs
+          grossing up. The Claude subscription is charged to the business because that is the
+          account it leaves from; say the word and it moves to personal.
         </p>
         {p.from < CSR_NEW_RATE_FROM && (
           <p className="mt-3 text-xs" style={{ color: 'var(--status-warning-ink)' }}>
