@@ -322,30 +322,41 @@ export const SEED_STATEMENTS: SeedSoa[] = [
   // is per-parcel rounding and is what a correct statement looks like: three
   // of the four round in the owner's favour.
   //
-  // THE INDEPENDENT CHECK CANNOT BE RUN YET, AND THAT IS THE HONEST STATUS.
-  // The parcel export reaches dispatch 7 December and POD 8 December, so
-  // only the first of these four is even partly in reach, and only its first
-  // day. Comparing the 7-8 December statement's COD against parcels POD'd in
-  // that window gives PHP29,237 against PHP45,295, a PHP16,058 gap - but the
-  // export's last POD IS 8 December, so the second day is truncated by the
-  // export rather than missing from the courier. That is an edge artifact,
-  // not a discrepancy, and the same trap the 28-29 November snapshot edge
-  // produced. It is recorded, not claimed.
+  // THE INDEPENDENT CHECK HAS NOW RUN, AND SHIPPING IS EXACT. A My Waybill
+  // export of 1,249 parcels covering dispatch 1-14 December arrived on
+  // 15 December, hours after these four were first recorded as unverifiable.
   //
-  // WHAT CAN BE CHECKED WITHOUT THE EXPORT: freight per parcel, which has
-  // been remarkably stable - PHP71.70 in September, PHP73.38 in October,
-  // PHP71.28 in November, PHP70.54 in December - so billed freight implies a
-  // parcel count. 7 December is known from the export: 73 parcels, PHP5,214,
-  // PHP71.42 each, dead on the average. The remaining freight implies:
+  // SHIPPING MATCHES TO PHP0.00 ON ALL EIGHT DECEMBER STATEMENTS:
+  // PHP83,481.00 billed against PHP83,481.00 in the export, every period
+  // exact, not merely the total. That is the strongest confirmation this
+  // repo has ever had on December.
   //
-  //     8 Dec   PHP6,365    ~90 parcels
-  //     9 Dec   PHP7,079   ~100 parcels
-  //    10 Dec   PHP8,300   ~117 parcels
-  //    11-13 Dec PHP21,315 ~300 parcels, ~100 a day
+  // It only matches against TOTAL SHIPPING COST, not Receivable Freight.
+  // Freight alone is PHP77,534.00 and reads as a PHP5,947 overcharge spread
+  // suspiciously evenly across all eight periods. It is not an overcharge:
+  // the SOA line bills freight PLUS the valuation fee, which is the rule
+  // this repo already held and which is now proven on a second month. A
+  // consistent ~7.6% "overcharge" on every period is the signature of
+  // comparing against the wrong column, and anyone checking these
+  // statements by freight alone would have raised a claim and been wrong.
   //
-  // Against 49-73 a day from 2 to 7 December, DISPATCH HAS ROUGHLY DOUBLED
-  // inside a week. No day's freight is out of line per parcel, so the bigger
-  // bills are more parcels and not a rate change.
+  // COD, 1-10 DECEMBER: PHP239,943 billed against PHP239,541 in the export,
+  // -PHP402, or -0.17%. The export holds only December-DISPATCHED parcels,
+  // so November dispatches delivered in early December are missing from it;
+  // that is the whole of the gap and it runs in the expected direction.
+  //
+  // COD, 11-13 DECEMBER: PHP109,385 billed against PHP122,454 collected,
+  // +PHP13,069, or +11.95%. The export shows MORE collected than J&T billed.
+  // That figure is 32% of the 13 December POD total, which is what a
+  // late-in-the-day cut-off looks like: the statement was generated at
+  // 10:18 on the 14th and deliveries signed late on the 13th fall to the
+  // next one. NOT A CLAIM YET, and recorded here so it cannot be forgotten.
+  //
+  // IT MAKES A TESTABLE PREDICTION. The 14 December statement should bill
+  // shipping of PHP10,900.00 for the 145 parcels dispatched that day, and
+  // COD of at least PHP49,017.00 - the PHP35,948 signed on the 14th plus the
+  // PHP13,069 that spilled over. If its COD comes in materially under that,
+  // the spill-over explanation is wrong and there is a claim worth making.
   //
   // RTS runs at 5.8% to 10.3% of billed freight, inside the range these
   // statements have shown since September.
