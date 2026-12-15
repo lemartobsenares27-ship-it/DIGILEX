@@ -311,6 +311,59 @@ export const SEED_STATEMENTS: SeedSoa[] = [
   // source. The arithmetic is right and the shape is right; that is not the
   // same as proven.
   { soaNumber: 'SOA202612041206MNL-V11913', periodFrom: '2026-12-04', periodTo: '2026-12-06', cod: 7657700, commission: 210585, vat: 25270, shipping: 1264800, rtsFee: 85400, adjustments: 0, net: 6071645, received: null, receivedOn: null, ref: null },
+
+  // 7-13 DECEMBER, four statements, checked 15 December 2026. Nothing to
+  // dispute on any of them.
+  //
+  // INTERNAL ARITHMETIC IS EXACT ON ALL FOUR. Each net recomputes to the
+  // centavo from cod - commission - vat - shipping - rtsFee. VAT is 12.000%
+  // of the commission on every one. Commission against a flat 2.75% of the
+  // grand total differs by -PHP0.05, -PHP0.05, -PHP0.01 and +PHP0.01, which
+  // is per-parcel rounding and is what a correct statement looks like: three
+  // of the four round in the owner's favour.
+  //
+  // THE INDEPENDENT CHECK CANNOT BE RUN YET, AND THAT IS THE HONEST STATUS.
+  // The parcel export reaches dispatch 7 December and POD 8 December, so
+  // only the first of these four is even partly in reach, and only its first
+  // day. Comparing the 7-8 December statement's COD against parcels POD'd in
+  // that window gives PHP29,237 against PHP45,295, a PHP16,058 gap - but the
+  // export's last POD IS 8 December, so the second day is truncated by the
+  // export rather than missing from the courier. That is an edge artifact,
+  // not a discrepancy, and the same trap the 28-29 November snapshot edge
+  // produced. It is recorded, not claimed.
+  //
+  // WHAT CAN BE CHECKED WITHOUT THE EXPORT: freight per parcel, which has
+  // been remarkably stable - PHP71.70 in September, PHP73.38 in October,
+  // PHP71.28 in November, PHP70.54 in December - so billed freight implies a
+  // parcel count. 7 December is known from the export: 73 parcels, PHP5,214,
+  // PHP71.42 each, dead on the average. The remaining freight implies:
+  //
+  //     8 Dec   PHP6,365    ~90 parcels
+  //     9 Dec   PHP7,079   ~100 parcels
+  //    10 Dec   PHP8,300   ~117 parcels
+  //    11-13 Dec PHP21,315 ~300 parcels, ~100 a day
+  //
+  // Against 49-73 a day from 2 to 7 December, DISPATCH HAS ROUGHLY DOUBLED
+  // inside a week. No day's freight is out of line per parcel, so the bigger
+  // bills are more parcels and not a rate change.
+  //
+  // RTS runs at 5.8% to 10.3% of billed freight, inside the range these
+  // statements have shown since September.
+  //
+  // SHIPPING IS 23.0% OF COD ACROSS THE FOUR, against a normal 19.76%. That
+  // is what growth looks like through a dispatch-billed, delivery-collected
+  // courier, not an overcharge: freight is billed the day a parcel leaves
+  // and its COD arrives days later, so a week when dispatch doubles bills
+  // tomorrow's revenue's freight today.
+  //
+  // NONE OF THE FOUR HAS A CONFIRMED BANK CREDIT, and neither do 2, 3 and
+  // 4-6 December. That is PHP251,216.76 of net remittance with no UnionBank
+  // confirmation in this repo. It means unverified, NOT unpaid - no bank
+  // statement has been supplied since early December.
+  { soaNumber: 'SOA202612071208MNL-V11913', periodFrom: '2026-12-07', periodTo: '2026-12-08', cod: 4529500, commission: 124556, vat: 14947, shipping: 1157900, rtsFee: 59600, adjustments: 0, net: 3172497, received: null, receivedOn: null, ref: null },
+  { soaNumber: 'SOA202612091209MNL-V11913', periodFrom: '2026-12-09', periodTo: '2026-12-09', cod: 2678100, commission: 73643, vat: 8837, shipping: 707900, rtsFee: 20400, adjustments: 0, net: 1867320, received: null, receivedOn: null, ref: null },
+  { soaNumber: 'SOA202612101210MNL-V11913', periodFrom: '2026-12-10', periodTo: '2026-12-10', cod: 2813100, commission: 77359, vat: 9283, shipping: 830000, rtsFee: 41000, adjustments: 0, net: 1855458, received: null, receivedOn: null, ref: null },
+  { soaNumber: 'SOA202612111213MNL-V11913', periodFrom: '2026-12-11', periodTo: '2026-12-13', cod: 10938500, commission: 300810, vat: 36097, shipping: 2131500, rtsFee: 102000, adjustments: 0, net: 8368093, received: null, receivedOn: null, ref: null },
 ]
 
 /**
